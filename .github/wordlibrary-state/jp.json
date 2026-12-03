@@ -4,9 +4,9 @@
   "upstream": {
     "repository": "ArknightsAssets/ArknightsGamedata",
     "ref": "master",
-    "commit": "b9521921316b3796a4c5a3ea62a41dcb91967b37",
+    "commit": "355fef0592b6e2ff48eb8022a695e12fd91eaab1",
     "trees": {
-      "jp": "3799a330473e32246ee0a3ea36cb65797840d93c",
+      "jp": "ee898f3f8a8a0d5ad7e08bc8938f40c5710b530f",
       "cn": "e13bf767876282d77e7c9076a57461cdb51d3da4"
     }
   },
