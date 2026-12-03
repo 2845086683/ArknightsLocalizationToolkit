@@ -1243,7 +1243,7 @@
       "cn": "26-11-27-15-06-12-14016618"
     },
     "upstream_repository": "ArknightsAssets/ArknightsGamedata",
-    "upstream_commit": "b9521921316b3796a4c5a3ea62a41dcb91967b37",
+    "upstream_commit": "355fef0592b6e2ff48eb8022a695e12fd91eaab1",
     "builder_sha256": "477e81b8e8a1a2ef6ea7cc2f586b7eb798b7ec1de53a55e320b75041ec8cf24a"
   }
 }
