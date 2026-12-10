@@ -38700,7 +38700,7 @@ Confusing Quagmire=迷失沼滩
 Confusion=迷惘
 Congestion=拥挤年代
 Congrats. You win, probably. But you're about to see me really go wild.=恭喜你们，你们可能会赢，但接下来，你们将见识到我最疯狂的一面。
-Congratulations on breaking the winning streak record! These four thousand bottle caps with 'One more bottle' on them will be your lucky charms as you fly into the future.\nNo need to worry, you're not getting addicted to soda, you're getting addicted to the SKY!=恭喜您打破了连续中奖记录，刻有“再来一瓶”的四千枚瓶盖会成为您飞向未来的幸运物。\n不用担心，您不是在对饮料上瘾，而是在对天空上瘾。
+Congratulations on breaking the winning streak record! These four thousand bottle caps with 'One more bottle' on them will be your lucky charms as you fly into the future.\nNo need to worry, you're not getting addicted to soda, you're getting addicted to the SKY!=恭喜您打破了连续中奖记录，刻有“再来一瓶”的数千枚瓶盖会成为您飞向未来的幸运物。\r\n不用担心，您不是在对饮料上瘾，而是在对天空上瘾。
 Congratulations on completing another annual cycle of your life, Doctor. This should be the day when your strength is most abundant, so if there's anything you'd like to achieve, now is the time to start.=祝贺您的生命在一个年岁中完成循环，博士。今天应当是您最具力量的日子，有什么想要实现的，就从现在开始吧。
 Congratulations on getting your 23rd 'Dr Oxygen'! Already filled with gas? Look at the back of the bottle cap—'One more bottle!'\n<@lv.item><Levitatable Zone></> Can levitate when Buoyancy is available. Units inside can block aerial enemies when levitating.=恭喜您获得第二十三瓶“天空氧气瓶”！已经撑得打嗝了？看看瓶盖背面——哗，又是“再来一瓶”！\n<@lv.item><“可浮空区块”></>存在浮力时可浮空，置于其中的单位可以在浮空时阻挡空中敌人
 Congratulations on getting your 23rd 'Dr Oxygen'! Already filled with gas? Look at the back of the bottle cap—'One more bottle!'\n<Levitatable Zone> Can levitate when Buoyancy is available. Units inside can block aerial enemies when levitating.=恭喜您获得第二十三瓶“天空氧气瓶”！已经撑得打嗝了？看看瓶盖背面——哗，又是“再来一瓶”！\n<“可浮空区块”>存在浮力时可浮空，置于其中的单位可以在浮空时阻挡空中敌人
@@ -46055,7 +46055,7 @@ During the Thunder in the Azure Dream event, perform Wyvern Riding on the Lord o
 During the To the Grinning Valley event, obtain the outfit Major Field.=去咧嘴谷活动期间，获得时装主修领域
 During the Unrealized Realities event, deploy Operators on Levitatable Zones a total of 50 times=未许之地活动期间，累计在“可浮空区块”上部署50次干员
 During the Unrealized Realities event, obtain the free Operator Skybox=未许之地活动期间，获得赠送干员天空盒
-During the Unrealized Realities event, spend 4000 Dr Oxygen=未许之地活动期间，消耗4000个天空氧气瓶
+During the Unrealized Realities event, spend 4000 Dr Oxygen=未许之地活动期间，消耗2400个天空氧气瓶
 During the Vector Breakthrough event, clear Level 5 in Kernel Breakthrough.=矢量突破活动期间，在核心突破中突破第5层
 During the Vector Breakthrough event, clear Level 8 in Kernel Breakthrough.=矢量突破活动期间，在核心突破中突破第8层
 During the Vector Breakthrough event, defeat 4 different Garrisons in Special Front.=矢量突破活动期间，在特别战线中累计击败4处不同的驻守敌人
