@@ -277,8 +277,8 @@
     },
     {
       "path": "BepInEx/Translation/zh/Text/20_tables.txt",
-      "bytes": 33567307,
-      "sha256": "5e15899989f32674a15461502ff004857422f733c012ff866cfb53da78ecd325"
+      "bytes": 33567309,
+      "sha256": "6a2c9e12932f54f76567b0ef63df00131ed18f0998aa2bee9bcdad31eaa47fbf"
     },
     {
       "path": "BepInEx/Translation/zh/Text/30_story.txt",
@@ -1240,10 +1240,10 @@
     "source_locale": "jp",
     "resource_versions": {
       "jp": "26-11-26-05-10-47_0aca9c",
-      "cn": "26-11-27-15-06-12-14016618"
+      "cn": "26-12-04-09-48-45-58069949"
     },
     "upstream_repository": "ArknightsAssets/ArknightsGamedata",
-    "upstream_commit": "355fef0592b6e2ff48eb8022a695e12fd91eaab1",
+    "upstream_commit": "f0ea48dd4ded5940f4da9db87d04e4ad8f55e48e",
     "builder_sha256": "477e81b8e8a1a2ef6ea7cc2f586b7eb798b7ec1de53a55e320b75041ec8cf24a"
   }
 }
