@@ -1417,8 +1417,8 @@ Refresh shop items?\nThis will refresh <color\=#01856e>all item slots</color>, e
 Refresh shop items?\nThis will refresh all item slots=是否刷新商品？\n将会刷新商店内所有栏位
 Refresh shop items?\nThis will refresh all item slots, every shop can only be refreshed once=是否刷新商品？\n将会刷新商店内所有栏位，每个商店只有1次刷新机会
 Refresh shop items? This refresh will not cost any {0}=是否刷新商品？本次不需要消耗{0}
-Refresh the selected contract?\nThe progress for the current contract will be reset and a random contract of the same <color\=#{0}>{1}Type</color> will be selected\nRemaining refreshes this month: {2}=确认刷新该委托？\n当前委托进度将会清空，并会从与其同类的<color\=#{0}>{1}类委托</color>中进行重新随机\n本月剩余刷新次数：{2}
-Refresh the selected contract?\nThe progress for the current contract will be reset and a random contract of the same {1}Type will be selected\nRemaining refreshes this month: {2}=确认刷新该委托？\n当前委托进度将会清空，并会从与其同类的{1}类委托中进行重新随机\n本月剩余刷新次数：{2}
+Refresh the selected contract?\nThe progress for the current contract will be reset and a random contract of the same <color\=#{0}>{1}-Type</color> will be selected\nRemaining refreshes this month: {2}=确认刷新该委托？\n当前委托进度将会清空，并会从与其同类的<color\=#{0}>{1}类委托</color>中进行重新随机\n本月剩余刷新次数：{2}
+Refresh the selected contract?\nThe progress for the current contract will be reset and a random contract of the same {1}-Type will be selected\nRemaining refreshes this month: {2}=确认刷新该委托？\n当前委托进度将会清空，并会从与其同类的{1}类委托中进行重新随机\n本月剩余刷新次数：{2}
 Refreshes in {0}={0}后刷新
 Regional Contracts=地区委托
 Registration opens in {0}={0}后开放报名
@@ -1947,6 +1947,7 @@ Unlocked new skill: {0}=解锁新技能：{0}
 Unlocked new Talent=解锁新天赋
 Unlocked new Talent: {0}=解锁新天赋：{0}
 Unlocked {0} new Thoughts in this exploration=本次探索新解锁{0}缕思绪
+Unlocks after clearing <color\=#4ABDFF>{0}</color>=通关<color\=#4ABDFF>{0}</color>后解锁
 Unlocks after clearing <color\=#4ABDFF>{0}</color> event <color\=#4ABDFF>{1}</color>=通关<color\=#4ABDFF>{0}</color>活动<color\=#4ABDFF>{1}</color>后解锁
 Unlocks after clearing {0}=通关{0}后解锁
 Unlocks after clearing {0} event {1}=通关{0}活动{1}后解锁
@@ -2006,7 +2007,6 @@ Used up refreshes for this node=该节点的刷新次数已用完
 Used up refreshes for this shop=本商店刷新次数已用完
 User not found=没有搜索到用户
 Using a support unit will disqualify this battle from counting towards your Contingency level.=使用支援无法记录危机等级
-Variable=陌域变量
 Vector Breakthrough=矢量突破
 Verification expired. Please log in again.=登录认证已失效，请重新登录
 Verification expired. Please log in again.\nError code: {0}=认证已过期，请重新登录\n错误号{0}
