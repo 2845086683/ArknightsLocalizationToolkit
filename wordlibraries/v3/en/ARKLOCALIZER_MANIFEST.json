@@ -38,8 +38,8 @@
         },
         "activity_table.json": {
           "paired": 16743,
-          "progress_candidates": 5813,
           "outside_flat": 654,
+          "progress_candidates": 5813,
           "templates": 375
         },
         "arkvent_table.json": {},
@@ -54,8 +54,8 @@
         },
         "building_data.json": {
           "paired": 13454,
-          "templates": 4,
           "outside_flat": 197,
+          "templates": 4,
           "progress_candidates": 34
         },
         "campaign_table.json": {
@@ -107,8 +107,8 @@
         },
         "display_meta_table.json": {
           "paired": 606,
-          "progress_candidates": 45,
-          "outside_flat": 32
+          "outside_flat": 32,
+          "progress_candidates": 45
         },
         "enemy_handbook_table.json": {
           "paired": 6836,
@@ -121,9 +121,9 @@
         },
         "gamedata_const.json": {
           "paired": 298,
+          "progress_candidates": 1,
           "templates": 2,
-          "outside_flat": 12,
-          "progress_candidates": 1
+          "outside_flat": 12
         },
         "handbook_info_table.json": {
           "paired": 8717,
@@ -143,8 +143,8 @@
         },
         "item_table.json": {
           "paired": 5798,
-          "progress_candidates": 70,
-          "outside_flat": 23
+          "outside_flat": 23,
+          "progress_candidates": 70
         },
         "main_text.json": {
           "paired": 10578,
@@ -181,15 +181,15 @@
         "roguelike_table.json": {},
         "roguelike_topic_table.json": {
           "paired": 56164,
+          "progress_candidates": 2035,
           "outside_flat": 1106,
-          "templates": 2602,
-          "progress_candidates": 2035
+          "templates": 2602
         },
         "sandbox_perm_table.json": {
           "paired": 5731,
           "outside_flat": 272,
-          "templates": 17,
-          "progress_candidates": 645
+          "progress_candidates": 645,
+          "templates": 17
         },
         "sandbox_table.json": {},
         "shop_client_table.json": {
@@ -208,9 +208,9 @@
         },
         "special_operator_table.json": {
           "paired": 44,
-          "outside_flat": 1,
+          "templates": 2,
           "progress_candidates": 32,
-          "templates": 2
+          "outside_flat": 1
         },
         "stage_table.json": {
           "paired": 10685,
@@ -273,11 +273,11 @@
       "rogue": 12097,
       "sandbox": 4017,
       "topics": {
-        "rogue_4": 2827,
-        "rogue_3": 2636,
-        "rogue_5": 5204,
         "rogue_2": 2434,
         "rogue_1": 1932,
+        "rogue_3": 2636,
+        "rogue_5": 5204,
+        "rogue_4": 2827,
         "sandbox_2": 1639,
         "sandbox_1": 2528
       },
@@ -307,7 +307,7 @@
         },
         "4": {
           "archive": 47,
-          "mode": 137
+          "mode": 136
         },
         "5": {
           "archive": 55,
@@ -318,7 +318,7 @@
           "mode": 47
         }
       },
-      "sprites": 871
+      "sprites": 870
     },
     "mode_images": 177,
     "home_buttons": 230,
@@ -334,7 +334,7 @@
     },
     "upstream_repository": "ArknightsAssets/ArknightsGamedata",
     "upstream_commit": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
-    "builder_sha256": "518e22caabc02e13afe48aa09812a62a6acd67c23c53b66820cf98bf9675feee"
+    "builder_sha256": "c9c0855d00dd4e69b05054e83edca09ac0a3b70f8f4204647cbf3670adc7027e"
   },
   "files": [
     {
@@ -359,8 +359,8 @@
     },
     {
       "path": "BepInEx/ArkLocalizer/pages.json.gz",
-      "bytes": 42967683,
-      "sha256": "cabdf4d62423d0172c0e46d4b2c23e9ab9378f50894ebf5e1f4dafc21ac37999"
+      "bytes": 43245692,
+      "sha256": "bf452d2e71c6afa2613604f63c7149af346d2830a540de53ab1725399937a9cb"
     }
   ],
   "wordlibrary": {
