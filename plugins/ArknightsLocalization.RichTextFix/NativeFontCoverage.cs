@@ -24,7 +24,7 @@ internal static class NativeFontCoverage
         {
             if (coverage.Glyphs.TryGetValue(code, out bool available)) return available;
             if (!original.dynamic)
-                available = original.characterInfo.Any(character => character.index == code);
+                available = code <= char.MaxValue && original.HasCharacter((char)code);
             else
             {
                 // Font.HasCharacter can report OS/Unity fallback coverage (even

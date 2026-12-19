@@ -1,0 +1,18 @@
+{
+  "schema": 3,
+  "locale": "jp",
+  "upstream": {
+    "repository": "ArknightsAssets/ArknightsGamedata",
+    "ref": "master",
+    "commit": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
+    "trees": {
+      "jp": "8b9a91277a9eb28c99dd006c4b05d33cf5d9f134",
+      "cn": "671b250a3574868ca39617ca3bf519aebed382e8"
+    }
+  },
+  "builder_sha256": "518e22caabc02e13afe48aa09812a62a6acd67c23c53b66820cf98bf9675feee",
+  "resource_versions": {
+    "jp": "26-12-16-05-33-11_f3d85c",
+    "cn": "26-12-16-16-43-14-34448931"
+  }
+}

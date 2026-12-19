@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -17,10 +18,12 @@ import uuid
 import zipfile
 from pathlib import Path
 
-from . import __version__
+from . import WORDLIBRARY_VERSION, __version__
 from .libraries import (MANIFEST, METADATA, REPOSITORY, TRANSLATIONS, Library, discover, identify,
                         read_manifest, relative_path, safe_child, translation_entries, verify,
-                        official_id, official_relative, migrate_legacy)
+                        official_id, official_relative, migrate_legacy, word_entries, v3_relative, validate_feed)
+from .page_catalog import PAGE_PATH, check_event_coverage, validate_catalog
+from .mode_text import check_modes
 from .util import sha256_file, write_json
 
 DEFAULT_MIRROR = "https://gh-proxy.com/"
@@ -130,10 +133,30 @@ class GitHub:
                 return response
             raise self._failure(error, proxy) from error
 
+    def _read_response(self, url, read):
+        # open() handles connection failures. Once the HTTP headers arrive a
+        # read can still stall. Restart at byte zero, at most once, retaining
+        # the same source/commit. Never retry HTTP, TLS or validation errors.
+        for attempt in range(2):
+            if self.cancelled():
+                raise RuntimeError("更新已取消")
+            with self.open(url) as response:
+                try:
+                    return read(response)
+                except (TimeoutError, ConnectionResetError, http.client.IncompleteRead) as error:
+                    if self.cancelled():
+                        raise RuntimeError("更新已取消") from error
+                    if attempt:
+                        raise RuntimeError("读取更新数据超时或中断，请稍后重试。") from error
+            if self._contents_url(url) and not self.using_contents_api:
+                self.using_contents_api = True
+                self.log("读取中断，改用 GitHub 文件接口重试同一版本…")
+            else:
+                self.log("读取更新数据中断，正在重试…")
+
     def json(self, url, *, optional=False):
         try:
-            with self.open(url) as response:
-                data = response.read(4 * 1024 * 1024 + 1)
+            data = self._read_response(url, lambda response: response.read(4 * 1024 * 1024 + 1))
             if len(data) > 4 * 1024 * 1024: raise ValueError("更新清单过大")
             return json.loads(data)
         except urllib.error.HTTPError as error:
@@ -147,16 +170,20 @@ class GitHub:
         if not isinstance(size, int) or not 0 <= size <= 2 * 1024**3 or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("更新文件缺少有效的大小或 SHA-256 校验值")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        count = 0
-        sha = hashlib.sha256()
-        with self.open(url) as response, destination.open("wb") as output:
-            while chunk := response.read(1024 * 1024):
-                if self.cancelled(): raise RuntimeError("更新已取消")
-                count += len(chunk)
-                if count > size: raise ValueError("下载大小超出清单，已停止")
-                sha.update(chunk)
-                output.write(chunk)
-        if count != size or sha.hexdigest() != digest:
+
+        def stream(response):
+            count = 0
+            sha = hashlib.sha256()
+            with destination.open("wb") as output:
+                while chunk := response.read(1024 * 1024):
+                    if self.cancelled(): raise RuntimeError("更新已取消")
+                    count += len(chunk)
+                    if count > size: raise ValueError("下载大小超出清单，已停止")
+                    sha.update(chunk)
+                    output.write(chunk)
+            return count, sha.hexdigest()
+
+        if self._read_response(url, stream) != (size, digest):
             raise ValueError("下载校验失败，现有版本未修改")
 
 
@@ -167,9 +194,31 @@ def raw_url(commit: str, path: str) -> str:
 
 
 def version_key(value: str) -> tuple[int, ...]:
-    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", value.strip())
+    match = re.fullmatch(r"v?(\d+)\.(\d+)(?:\.(\d+))?", value.strip())
     if not match: raise ValueError(f"不支持的软件版本号：{value}")
-    return tuple(map(int, match.groups()))
+    return tuple(map(int, match.groups("0")))
+
+
+def software_available(release: dict) -> bool:
+    if release.get("draft") or release.get("prerelease"):
+        return False
+    latest, local = version_key(release["tag_name"]), version_key(__version__)
+    # A stable full bundle promotes the preview data even with the same EXE version.
+    return latest > local or (latest == local and WORDLIBRARY_VERSION == "preview")
+
+
+def check_feed_target(installed: dict, manifest: dict, remote_path: str) -> None:
+    current = installed.get("wordlibrary", {})
+    incoming = manifest.get("wordlibrary", {})
+    if not current and not incoming:
+        return
+    locale = installed["source_locale"]
+    if (current.get("schema") != 3 or remote_path != v3_relative(locale)
+            or installed.get("interop_profile") != manifest.get("interop_profile")):
+        raise ValueError("词库架构不兼容，请使用完整软件包更新")
+    validate_feed(manifest, locale)
+    if (current["version"] == "preview") != (incoming["version"] == "preview"):
+        raise ValueError("预览版与正式版之间请通过完整软件包升级")
 
 
 def check_updates(project: Path, config, *, force=False, client=None) -> dict:
@@ -180,22 +229,56 @@ def check_updates(project: Path, config, *, force=False, client=None) -> dict:
             repo = client.json(f"https://api.github.com/repos/{REPOSITORY}")
             ref = urllib.parse.quote(repo["default_branch"], safe="")
             commit = client.json(f"https://api.github.com/repos/{REPOSITORY}/commits/{ref}")["sha"]
+            # Preview and stable installations can track the same remote. Share
+            # reads only within this check, always pinned to this commit.
+            manifests = {}
+            def fetch(path, *, optional=False):
+                if path not in manifests:
+                    url = raw_url(commit, path + "/" + MANIFEST)
+                    manifests[path] = client.json(url, optional=True) if optional else client.json(url)
+                return manifests[path]
+
             for library in migrate_legacy(project, config):
                 if library.repository != REPOSITORY or not library.remote_path: continue
+                installed = read_manifest(library.path)
                 remote_path = library.remote_path
-                if library.remote_path in {official_relative(library.locale), f"outputs/runtime/{library.locale}-zh-offline-final"}:
+                if installed.get("wordlibrary", {}).get("schema") == 3:
+                    # Older software updaters rewrite WORDLIBRARY.json to the v2 path.
+                    remote_path = v3_relative(library.locale)
+                    manifest = fetch(remote_path, optional=True)
+                    if manifest is None:
+                        result.setdefault("skipped", {})[library.id] = "远端尚未发布 v3 词库，已保留本地版本。"
+                        continue
+                elif library.remote_path in {official_relative(library.locale), f"outputs/runtime/{library.locale}-zh-offline-final"}:
                     remote_path = official_relative(library.locale)
-                    manifest = client.json(raw_url(commit, remote_path + "/" + MANIFEST), optional=True)
+                    manifest = fetch(remote_path, optional=True)
                     if manifest is None:
                         # Older Git commits/releases still contain the old layout.
                         remote_path = f"outputs/runtime/{library.locale}-zh-offline-final"
-                        manifest = client.json(raw_url(commit, remote_path + "/" + MANIFEST))
+                        manifest = fetch(remote_path)
                 else:
-                    manifest = client.json(raw_url(commit, remote_path + "/" + MANIFEST))
+                    manifest = fetch(remote_path)
                 if manifest.get("source_locale") != library.locale: raise ValueError("远程词库区服不匹配")
-                remote = translation_entries(manifest)
+                try:
+                    check_feed_target(installed, manifest, remote_path)
+                except ValueError as error:
+                    result.setdefault("skipped", {})[library.id] = str(error)
+                    continue
+                remote = word_entries(manifest)
                 for entry in remote: safe_child(library.path, entry["path"])
-                local = translation_entries(read_manifest(library.path))
+                local = word_entries(installed)
+                if any(installed.get("page_catalog", {}).get(section)
+                       and not manifest.get("page_catalog", {}).get(section)
+                       for section in ("events", "gameplay")):
+                    result.setdefault("skipped", {})[library.id] = "线上版本缺少现有的活动或玩法数据，已保留本地词库。"
+                    continue
+                if installed.get("interop_profile") and not any(e["path"] == PAGE_PATH for e in remote):
+                    # The stable feed may still point to a pre-preview commit.
+                    # Do not propose an older text-only library as an upgrade.
+                    result.setdefault("skipped", {})[library.id] = "线上版本仅含通用词典，已保留本地页面词库。"
+                    continue
+                if not any(e["path"] == PAGE_PATH for e in remote):
+                    local = [e for e in local if e["path"] != PAGE_PATH]
                 signature = lambda entries: sorted((e["path"], e["sha256"], e["bytes"]) for e in entries)
                 result["libraries"].append({"id": library.id, "name": library.name, "locale": library.locale,
                     "commit": commit, "manifest": manifest, "remote_path": remote_path,
@@ -209,7 +292,7 @@ def check_updates(project: Path, config, *, force=False, client=None) -> dict:
                 assets = [a for a in release.get("assets", []) if a["name"].startswith("ArknightsLocalizationToolkit") and a["name"].endswith(".zip")]
                 result["software"] = {"version": release["tag_name"], "notes": release.get("body", ""),
                     "url": release["html_url"], "asset": assets[0] if len(assets) == 1 else None,
-                    "available": version_key(release["tag_name"]) > version_key(__version__)}
+                    "available": software_available(release)}
         except Exception as error:
             result["errors"].append(f"软件检查失败：{error}")
     return result
@@ -220,23 +303,43 @@ def update_library(library: Library, update: dict, client: GitHub) -> Library:
         raise ValueError("更新目标与所选词库不一致")
     if update["manifest"].get("source_locale") != library.locale:
         raise ValueError("远程词库区服不匹配")
-    verify(library.path)
-    manifest = read_manifest(library.path)
-    remote = translation_entries(update["manifest"])
+    manifest = verify(library.path)
+    check_feed_target(manifest, update["manifest"], update["remote_path"])
+    remote = word_entries(update["manifest"])
+    replace_pages = any(e["path"] == PAGE_PATH for e in remote)
+    previous_text = word_entries(manifest) if replace_pages else translation_entries(manifest)
     staging = library.path.with_name(".update-" + uuid.uuid4().hex)
     backup = library.path.parent / ".backups" / f"{library.id}-{uuid.uuid4().hex}"
     try:
         shutil.copytree(library.path, staging)
-        for entry in translation_entries(manifest):
-            safe_child(staging, entry["path"]).unlink()
+        unchanged = {f["path"] for f in remote if f in previous_text} if manifest.get("wordlibrary") else set()
+        for entry in previous_text:
+            if entry["path"] not in unchanged:
+                safe_child(staging, entry["path"]).unlink()
         for entry in remote:
+            if entry["path"] in unchanged:
+                continue
             client.log(f"下载 {library.locale.upper()} / {Path(entry['path']).name}")
             client.download(raw_url(update["commit"], update["remote_path"] + "/" + entry["path"]),
                             safe_child(staging, entry["path"]), entry["bytes"], entry["sha256"])
-        previous_text = translation_entries(manifest)
+        if replace_pages and (library.path / PAGE_PATH).is_file():
+            def coverage(root):
+                data = validate_catalog(root / PAGE_PATH, library.locale)
+                return data.get("events", {}), data.get("gameplay", {})
+            events, modes = coverage(staging)
+            old_events, old_modes = coverage(library.path)
+            check_event_coverage(events, old_events)
+            check_modes(modes, old_modes)
         manifest["files"] = [entry for entry in manifest["files"] if entry not in previous_text] + remote
-        write_json(staging / MANIFEST, manifest)
+        if "wordlibrary_build" in update["manifest"]:
+            manifest["wordlibrary_build"] = update["manifest"]["wordlibrary_build"]
+        if replace_pages and "page_catalog" in update["manifest"]:
+            manifest["page_catalog"] = update["manifest"]["page_catalog"]
         meta = json.loads((staging / METADATA).read_text(encoding="utf-8-sig"))
+        if "wordlibrary" in update["manifest"]:
+            manifest["wordlibrary"] = update["manifest"]["wordlibrary"]
+            meta.update(version=manifest["wordlibrary"]["version"], remote_path=update["remote_path"])
+        write_json(staging / MANIFEST, manifest)
         meta["commit"] = update["commit"]
         write_json(staging / METADATA, meta)
         verify(staging)
@@ -364,6 +467,9 @@ def stage_release_runtimes(project: Path, archive: Path, directory: Path, cancel
             meta = json.loads(meta_path.read_text(encoding='utf-8-sig')) if meta_path.exists() else {}
             meta.update(schema=1, id=official_id(locale), locale=locale, repository=REPOSITORY,
                         remote_path=official_relative(locale))
+            if incoming.get("wordlibrary", {}).get("schema") == 3:
+                validate_feed(dict(incoming, files=word_entries(incoming)), locale)
+                meta.update(remote_path=v3_relative(locale), version=incoming["wordlibrary"]["version"])
             meta.setdefault('name', current.name if current else f"官方中文词库（{locale.upper()}）")
             write_json(meta_path, meta)
             action(target, staging, locale=locale)

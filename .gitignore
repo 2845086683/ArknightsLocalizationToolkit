@@ -10,9 +10,15 @@ __pycache__/
 /outputs/builds/
 /outputs/current-*-runtime.txt
 /work/
+/dist/
 /tests/*
 !/tests/test_auto_update.py
+!/tests/test_launcher_library_ui.py
+!/tests/test_page_catalog.py
+!/tests/test_event_text.py
+!/tests/test_mode_text.py
 /runtime/*/
 !/runtime/en-zh-offline-final/
 !/runtime/jp-zh-offline-final/
 /launcher-crash.log
+/docs

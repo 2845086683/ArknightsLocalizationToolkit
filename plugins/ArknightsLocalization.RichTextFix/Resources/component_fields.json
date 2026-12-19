@@ -1,12 +1,14 @@
 {
   "Torappu.AVG.AVGPlaybackTextView": {
-    "_content": "story"
+    "_content": "avg-replay",
+    "_name": "avg-replay-speaker"
   },
   "Torappu.AVG.AVGReaderModeDecisionItemView": {
-    "_decisionText": "story"
+    "_decisionText": "avg-replay-choice"
   },
   "Torappu.AVG.AVGReaderModeTextView": {
-    "_content": "story"
+    "_content": "avg-replay",
+    "_name": "avg-replay-speaker"
   },
   "Torappu.AVG.AVGStickerTextView": {
     "_message": "story"
@@ -14,17 +16,100 @@
   "Torappu.AVG.AVGTimerView": {
     "_message": "story"
   },
+  "Torappu.AVG.AVGTypeWriterText": {
+    "m_text": "story"
+  },
+  "Torappu.AVG.DecisionPanel": {
+    "m_optionTexts": "avg-choice"
+  },
   "Torappu.AVG.DialogPanel": {
-    "_message": "story"
+    "_message": "story",
+    "_name": "avg-speaker"
   },
   "Torappu.AVG.SkipBriefPanel": {
-    "_content": "story"
+    "_avgTag": "brief-tag",
+    "_chapterName": "brief-chapter",
+    "_content": "brief-body",
+    "_title": "brief-title"
   },
   "Torappu.AVG.SubtitlePanel": {
     "_message": "story"
   },
+  "Torappu.Activity.Act12side.UI.CharmDropStageItem": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.Act1Arcade.Act1ArcadeSettlementStatusResultView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act1Arcade.Act1ArcadeStageDetailView": {
+    "_textStageDesc": "stage-description",
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act1Football.Act1FootballBattleFinishInfoView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act1Football.Act1FootballZoneMapStageDetailView": {
+    "_textStageDesc": "stage-description"
+  },
+  "Torappu.Activity.Act1Lock.BattleFinish.Act1LockBattleFinishDefendView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act1VHalfIdle.Act1VHalfIdleZoneStageInfoDialog": {
+    "_stageDescText": "stage-description",
+    "_stageNameText": "stage-name"
+  },
+  "Torappu.Activity.Act1VHalfIdle.BattleFinish.Act1VHalfIdleBattleFinishNormalView": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.Act24side.Act24sideQuestView": {
+    "_textStageDesc": "stage-description",
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act42D0.Act42D0BattleFinishView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act42D0.Act42D0ChallengeStageDetailView": {
+    "_textStageDescription": "stage-description",
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act42D0.Act42D0MapAreaView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.Act4D0.Act4D0StoryDetailState": {
+    "_stageDescText": "stage-description",
+    "_stageTitleText": "stage-name"
+  },
+  "Torappu.Activity.Act5D1.Act5D1RuneStagePreview": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.Act5D1.Act5D1StageEntryButtonObj": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.Act5D1.RuneBattleFinishEffView": {
+    "_stageDesc": "stage-description",
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.Act6fun.Act6FunZoneStageButtonPlugin": {
+    "_txtStageName": "stage-name"
+  },
+  "Torappu.Activity.ActMultiV3.BattleFinish.ActMultiV3BattleFinishCompleteInfoView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.Activity.ActMultiV3.Prepare.ActMultiV3PrepareMainTopView": {
+    "_stageName": "stage-name"
+  },
   "Torappu.Activity.AutoChess.ActAutoChessHandbookBondDetailView": {
     "_textName": "bond"
+  },
+  "Torappu.Activity.VecBreakV2.ActVecBreakV2DefenseBattleFinishView": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.VecBreakV2.ActVecBreakV2DefenseStageDetailPanel": {
+    "_stageDesc": "stage-description",
+    "_stageName": "stage-name"
+  },
+  "Torappu.Activity.VecBreakV2.ActVecBreakV2OffenseStageDetailView": {
+    "_stageDescText": "stage-description"
   },
   "Torappu.Battle.UI.UICharacterInfoStatusSubPanel": {
     "_nameCnLabel": "operator"
@@ -36,15 +121,34 @@
   "Torappu.Battle.UI.UICharacterInfoTabGroupSubPanel": {
     "_subProfessionText": "subprofession"
   },
+  "Torappu.Battle.UI.UIStageInfo": {
+    "_stageNameLabel": "stage-name"
+  },
+  "Torappu.Building.BP.BDormRoom": {
+    "_textState": "base:DORM"
+  },
+  "Torappu.Building.BP.BHireRoom": {
+    "_textState": "base:HIRE"
+  },
+  "Torappu.Building.BP.BOutputRoom": {
+    "_textRoomState": "base:OUTPUT"
+  },
+  "Torappu.Building.BP.BPrivateRoom": {
+    "_textState": "base:PRIVATE"
+  },
   "Torappu.Building.BP.BRoom": {
     "_textName": "room"
+  },
+  "Torappu.Building.BP.BTrainingRoom": {
+    "_stateText": "base:TRAINING"
   },
   "Torappu.Building.UI.AbstractBuildingUIRoomTitle`2": {
     "_textName": "room"
   },
   "Torappu.Building.UI.BuildingBuffDescView": {
     "_textDesc": "building-description",
-    "_textName": "building-skill"
+    "_textName": "building-skill",
+    "_unlockCondition": "building-unlock"
   },
   "Torappu.Building.UI.BuildingNameCardView": {
     "_textUid": "identity",
@@ -61,6 +165,47 @@
   },
   "Torappu.Gacha.PanelCharacterInfo": {
     "_nameCn": "operator-character"
+  },
+  "Torappu.UI.ActArchive.ArchiveCapsuleListDataBinder": {
+    "_textDesc": "rogue.items.description",
+    "_textTitle": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.ActArchive.ArchiveCopperInfoView": {
+    "_textDescFirst": "rogue.items.usage",
+    "_textDescSec": "rogue.items.description",
+    "_textName": "rogue.items.name",
+    "_textType": "play.rogue"
+  },
+  "Torappu.UI.ActArchive.ArchiveFragmentInfoView": {
+    "_textDesc": "rogue.items.description",
+    "_textName": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.ActArchive.ArchiveRelicListDataBinder": {
+    "_difficultyDescText": "rogue.items.usage",
+    "_textDesc": "rogue.items.description",
+    "_textTitle": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.ActArchive.ArchiveScrapInfoView": {
+    "_textDesc": "rogue.items.description",
+    "_textName": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.ActArchive.ArchiveTrapListItemView": {
+    "_textDesc": "rogue.items.description",
+    "_textTitle": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.ArtGallery.ArtGalleryCollectHomeThemeView": {
+    "_itemName": "home.tmName"
+  },
+  "Torappu.UI.ArtGallery.ArtGalleryHomeThemeBottomDetailView": {
+    "_textTitle": "home.tmName"
+  },
+  "Torappu.UI.ArtGallery.ArtGalleryListModeHomeThemeItemView": {
+    "_textItemName": "home.tmName"
   },
   "Torappu.UI.AutoChess.AutoChessBandChoosePlayerItemView": {
     "_textAlias": "identity",
@@ -135,6 +280,32 @@
     "_codeName": "identity",
     "_name": "operator-autochess"
   },
+  "Torappu.UI.BattleFinish.BattleFinishMetaDisplayView": {
+    "_txtStageName": "stage-name"
+  },
+  "Torappu.UI.BattleFinish.SixStarBattleFinishView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.BossRush.BossRushBattleFinishView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.BossRush.BossRushStageDetailInfoView": {
+    "_textStageDesc": "stage-description",
+    "_textStageTitle": "stage-name"
+  },
+  "Torappu.UI.Campaign.CampaignBriefRotateGroupView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.Campaign.CampaignZoneMapJumpItem": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.UI.Campaign.CampaignZoneMapStageListItemView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.Campaign.CampaignZoneSelectPreviewView": {
+    "_stageDescText": "stage-description",
+    "_stageNameText": "stage-name"
+  },
   "Torappu.UI.CharSelect.CharSelectAttrController": {
     "_name": "operator-character"
   },
@@ -188,6 +359,74 @@
   "Torappu.UI.ChooseChar.UIPortraitChooseCharCardView": {
     "_textName": "operator-character"
   },
+  "Torappu.UI.CrisisV2.CrisisV2AchievementCommentItemView": {
+    "_textDesc": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2AchievementView": {
+    "_textPlayerNickName": "identity"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2MapBagTitleView": {
+    "_textDesc": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2MapBagView": {
+    "_textDesc": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2MapNodePreviewView": {
+    "_previewDescText": "page:crisis",
+    "_previewTitleText": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2NodeTipsView": {
+    "_textDesc": "page:crisis",
+    "_textName": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2RuneSelectInfoItemView": {
+    "_textDesc": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2RuneSelectInfoSingleTitleView": {
+    "_textTitleHighLight": "page:crisis",
+    "_textTitleNormal": "page:crisis"
+  },
+  "Torappu.UI.CrisisV2.CrisisV2StageDetailView": {
+    "_stageDesc": "page:crisis",
+    "_stageName": "page:crisis"
+  },
+  "Torappu.UI.HandBook.HandBookInfoAudioView": {
+    "_infoTextField": "detail:profile"
+  },
+  "Torappu.UI.HandBook.HandBookInfoCharWordTextView": {
+    "_voiceText": "detail:voiceLine"
+  },
+  "Torappu.UI.HandBook.HandbookInfoTextView": {
+    "_detail": "detail:profile",
+    "_title": "detail:profileTitle"
+  },
+  "Torappu.UI.HiddenStage.HiddenStageDecodeView": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.UI.Home.HomeBackgroundChangeView": {
+    "_textUnlockConditions": "ui.condition"
+  },
+  "Torappu.UI.Home.HomeDiamondChangeView": {
+    "_changeText": "exchange"
+  },
+  "Torappu.UI.Home.HomeMainState": {
+    "_nickname": "identity"
+  },
+  "Torappu.UI.Home.HomeMainTextWidget": {
+    "_labels": "recent-stage"
+  },
+  "Torappu.UI.Home.HomeThemeChangeView": {
+    "_textLockThemeName": "home.tmName",
+    "_textThemeDes": "home.tmDes",
+    "_textUnlockConditions": "ui.condition",
+    "_textUnlockThemeName": "home.tmName"
+  },
+  "Torappu.UI.Home.HomeThemeItemView": {
+    "_textThemeName": "home.tmName"
+  },
+  "Torappu.UI.Home.Theme.HomeThemeText": {
+    "_text": "recent-stage"
+  },
   "Torappu.UI.ItemRepo.ItemRepoCharFrontView": {
     "_charName": "operator-character"
   },
@@ -206,11 +445,15 @@
     "_targetPath2": "mission"
   },
   "Torappu.UI.Mission.SoCharMissionCharInfoView": {
+    "_nickName": "operator-character",
     "_realName": "operator-character"
   },
   "Torappu.UI.Mission.SoCharMissionRightPart": {
     "_maxHint": "mission",
     "_typeText": "mission"
+  },
+  "Torappu.UI.RecalRune.RecalRuneStageRuneTopView": {
+    "_stageName": "stage-name"
   },
   "Torappu.UI.Recruit.RecruitBuildConfigTagView": {
     "_textContent": "recruit-tag"
@@ -230,6 +473,93 @@
   "Torappu.UI.Recruit.RecruitUpCharDetailPortraitObj": {
     "_charName": "operator-character"
   },
+  "Torappu.UI.Roguelike.Copper.RoguelikeSwapCopperResultDialog": {
+    "_newCopperName": "rogue.items.name",
+    "_swapDescNewCopperName": "rogue.items.name",
+    "_swapDescOldCopperName": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.Init.RoguelikeInitBGPanel": {
+    "_stepTitleLabel": "play.init"
+  },
+  "Torappu.UI.Roguelike.Init.RoguelikeInitOption": {
+    "_descriptionText": "rogue.choices.description",
+    "_lockMessageLabel": "rogue.choices.lockedCoverDesc",
+    "_titleText": "rogue.choices.title"
+  },
+  "Torappu.UI.Roguelike.Init.RoguelikeInitRelic": {
+    "_desc": "rogue.items.usage",
+    "_name": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RL02.RL02ClassicEndingStatsInfoView": {
+    "_textBasicInfo": "play.summary",
+    "_textEndDesc": "play.rogue",
+    "_textEndInfo": "play.result"
+  },
+  "Torappu.UI.Roguelike.RL03.RL03ClassicEndingStatsInfoView": {
+    "_textBasicInfo": "play.summary",
+    "_textEndDesc": "play.rogue",
+    "_textEndInfo": "play.result"
+  },
+  "Torappu.UI.Roguelike.RL04.RL04ClassicEndingStatsInfoView": {
+    "_textBasicInfo": "play.summary",
+    "_textEndDesc": "play.rogue",
+    "_textEndInfo": "play.result"
+  },
+  "Torappu.UI.Roguelike.RL04.RL04FragmentItemCard": {
+    "_textDesc": "rogue.items.usage",
+    "_textName": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05ClassicEndingStatsInfoView": {
+    "_textBasicInfo": "play.summary",
+    "_textEndDesc": "play.rogue",
+    "_textEndInfo": "play.result"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05CopperExchangeDetailItemView": {
+    "_textDesc": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05CopperPackageDetailView": {
+    "_desc": "rogue.items.usage",
+    "_name": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05FreezeCopperItemView": {
+    "_copperName": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05FreezeCopperTitleView": {
+    "_textDesc": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05MenuCopperListWindowCopperView": {
+    "_txtDescription": "rogue.items.usage",
+    "_txtName": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05RedrawCopperResultItemView": {
+    "_copperName": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05RewardCopperSelectView": {
+    "_description": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05RewardCopperView": {
+    "_copperName": "rogue.items.name",
+    "_description": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05SpecialShopDetailView": {
+    "_itemDescText": "rogue.items.description",
+    "_itemNameText": "rogue.items.name",
+    "_itemUsageText": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05SwapCopperItemView": {
+    "_desc": "rogue.items.usage",
+    "_name": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RL05.RL05SwapCopperPreviewItemView": {
+    "_desc": "rogue.items.usage",
+    "_name": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RLCommon.RLCommonClassicEndingStatsInfoView": {
+    "_textBasicInfo": "play.summary",
+    "_textEndDesc": "play.rogue",
+    "_textEndInfo": "play.result"
+  },
   "Torappu.UI.Roguelike.RoguelikeCharCommonCharView": {
     "_charName": "operator-character"
   },
@@ -246,17 +576,323 @@
   "Torappu.UI.Roguelike.RoguelikeCharSelectProfessionView": {
     "_subProfName": "subprofession"
   },
+  "Torappu.UI.Roguelike.RoguelikeChoiceItemView": {
+    "_contentLabel": "rogue.choices.description",
+    "_itemDescLabel": "rogue.items.description",
+    "_itemTitleLabel": "rogue.items.name",
+    "_titleLabel": "rogue.choices.title"
+  },
+  "Torappu.UI.Roguelike.RoguelikeChoiceView": {
+    "_dialogTitle": "rogue.choiceScenes.title"
+  },
+  "Torappu.UI.Roguelike.RoguelikeClassicEndingStatsInfoView": {
+    "_textBasicInfo": "play.summary",
+    "_textEndDesc": "play.rogue",
+    "_textEndInfo": "play.result"
+  },
+  "Torappu.UI.Roguelike.RoguelikeCopperRollNodeDialogPlugin": {
+    "_desc": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RoguelikeGoodsObjView": {
+    "_textName": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RoguelikeMenuTrapWindow": {
+    "_textName": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RoguelikeRewardRelicSelectView": {
+    "_description": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RoguelikeRewardRelicView": {
+    "_description": "rogue.items.description",
+    "_relicName": "rogue.items.name"
+  },
+  "Torappu.UI.Roguelike.RoguelikeRewardSelectItem": {
+    "_description": "rogue.items.usage",
+    "_itemTitle": "rogue.items.name",
+    "_shortDesc": "rogue.items.shortUsage"
+  },
+  "Torappu.UI.Roguelike.RoguelikeSacrificeSelectedView": {
+    "_textItemName": "rogue.items.name",
+    "_textItemUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.Roguelike.RoguelikeShopDetailView": {
+    "_confirmText": "play.shop",
+    "_textBuyName": "rogue.items.name",
+    "_textDesc": "rogue.items.description",
+    "_textName": "rogue.items.name",
+    "_textUsage": "rogue.items.usage"
+  },
+  "Torappu.UI.RoguelikeTopic.Ending.RoguelikeTopicEndingRelicItem": {
+    "_name": "rogue.items.name",
+    "_unlockDesc": "rogue.items.unlockCondDesc"
+  },
+  "Torappu.UI.RoguelikeTopic.RL01.Rl01OuterBuffItemDetailView": {
+    "_buffEffect": "buff:rogue_1"
+  },
+  "Torappu.UI.RoguelikeTopic.RL01.Rl01OuterBuffListView": {
+    "_textDesc": "buff:rogue_1"
+  },
+  "Torappu.UI.RoguelikeTopic.RL02.RL02OuterBuffDetailView": {
+    "_textNodeDesc": "buff:rogue_2"
+  },
+  "Torappu.UI.RoguelikeTopic.RL02.RL02OuterBuffSummaryMergedItemView": {
+    "_textTokenDesc": "buff:rogue_2"
+  },
+  "Torappu.UI.RoguelikeTopic.RL02.RL02OuterBuffSummaryRawTextNodeItemView": {
+    "_firstText": "buff:rogue_2"
+  },
+  "Torappu.UI.RoguelikeTopic.RL02.RL02OuterBuffSummaryRawTextNodeTextView": {
+    "_textDesc": "buff:rogue_2"
+  },
+  "Torappu.UI.RoguelikeTopic.RL03.Rl03OuterBuffBottomDescItemView": {
+    "_desc": "buff:rogue_3"
+  },
+  "Torappu.UI.RoguelikeTopic.RL03.Rl03OuterBuffBottomNormalView": {
+    "_normalDesc": "buff:rogue_3"
+  },
+  "Torappu.UI.RoguelikeTopic.RL03.Rl03OuterBuffSummaryDifficultyItemView": {
+    "_desc": "buff:rogue_3"
+  },
+  "Torappu.UI.RoguelikeTopic.RL03.Rl03OuterBuffSummaryMergeItemView": {
+    "_desc": "buff:rogue_3"
+  },
+  "Torappu.UI.RoguelikeTopic.RL03.Rl03OuterBuffSummaryRawTextItemView": {
+    "_desc": "buff:rogue_3"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeCommonOuterBuffBottomDescItemView": {
+    "_desc": "buff:common"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeCommonOuterBuffBottomNormalView": {
+    "_normalDesc": "buff:common"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeCommonOuterBuffSummaryDifficultyItemView": {
+    "_desc": "buff:common"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeCommonOuterBuffSummaryMergeItemView": {
+    "_desc": "buff:common"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeCommonOuterBuffSummaryRawTextItemView": {
+    "_desc": "buff:common"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeTopicMonthModeViewWithTask": {
+    "_charName": "operator-character",
+    "_taskDesc": "rogue.monthSquad.taskDes",
+    "_textDesc": "rogue.monthSquad.teamDes",
+    "_textTeamName": "rogue.monthSquad.teamName",
+    "_textTeamSubName": "rogue.monthSquad.teamSubName"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeTopicMonthSquadDetailView": {
+    "_textTarget": "rogue.monthSquad.taskDes"
+  },
+  "Torappu.UI.RoguelikeTopic.RoguelikeTopicMonthTaskItemView": {
+    "_textTaskDesc": "mission"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV2.SandboxV2AdminMainInventoryItemDetailView": {
+    "_descLabel": "sb1.items.itemDesc",
+    "_nameLabel": "sb1.items.itemName",
+    "_usageLabel": "sb1.items.itemUsage"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV2.SandboxV2AdminShopItemDetailView": {
+    "_textDesc": "sb1.items.itemDesc",
+    "_textName": "sb1.items.itemName",
+    "_textUsage": "sb1.items.itemUsage"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV2.SandboxV2RecipeMasteryDialog": {
+    "_foodNameText": "sb1.items.itemName"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3BattleMilestoneRewardItemView": {
+    "_itemDesc": "sb2.items.itemDesc",
+    "_itemName": "sb2.items.itemName"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3BattleTaskBtnView": {
+    "_txtShortDesc": "sb2.taskData.taskBaseDesc"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3BattleTaskListItemView": {
+    "_txtQuestDesc": "sb2.taskData.taskDesc",
+    "_txtQuestType": "sb2.taskData.taskTypeDesc"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3BuildInfoItemView": {
+    "_itemName": "sb2.items.itemName"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3DungeonStagePreviewView": {
+    "_exploreDifficulty": "play.sandbox",
+    "_stageDescription": "sb2.stageData.description",
+    "_stageName": "sb2.stageData.name"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3DungeonTopBarItemView": {
+    "_itemName": "sb2.items.itemName"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3GapBandItemView": {
+    "_textDesc": "play.sandbox",
+    "_textName": "play.sandbox",
+    "_textUnlockHint": "play.sandbox"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3GapEventChoiceItemView": {
+    "_textDesc": "sb2.eventChoiceData.desc",
+    "_textTitle": "sb2.eventChoiceData.title",
+    "_textTitleUnavail": "sb2.eventChoiceData.title"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3GapEventView": {
+    "_textDesc": "sb2.eventSceneData.desc",
+    "_textTitle": "sb2.eventSceneData.title"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3GapHomeTaskView": {
+    "_taskDesc": "sb2.taskData.taskDesc"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3HarvestDialogItemView": {
+    "_itemName": "sb2.items.itemName"
+  },
+  "Torappu.UI.SandboxPerm.SandboxV3.SandboxV3QuestItemView": {
+    "_desc": "sb2.questData.questDesc",
+    "_targetDesc": "sb2.questData.questTargetDesc",
+    "_title": "sb2.questData.questTitle"
+  },
+  "Torappu.UI.Shop.QCBaseGoodItem": {
+    "_cardName": "shop-name",
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.QCShopEPGSItem": {
+    "_cardName": "shop-name",
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.QCShopLMTGSItem": {
+    "_cardName": "shop-name",
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.ShopDetailBlindboxView": {
+    "_remainCount": "shop-remain"
+  },
   "Torappu.UI.Shop.ShopDetailCharView": {
     "_charName": "operator-character"
   },
+  "Torappu.UI.Shop.ShopDetailChooseGpItem": {
+    "_itemName1": "shop-name",
+    "_itemName2": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopDetailChooseGpView": {
+    "_itemText": "shop-contents",
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.ShopDetailCommonView": {
+    "_alreadyHaveCount": "shop-owned",
+    "_itemDetail": "shop-contents",
+    "_itemDetail_2": "shop-contents",
+    "_itemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopDetailComplexView": {
+    "_shopAvailCount": "shop-stock",
+    "_shopItemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopDetailFurnGroupView": {
+    "_itemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopDetailFurnView": {
+    "_itemDetailName": "shop-name",
+    "_shopAvailCount": "shop-stock",
+    "_shopCurrentCount": "shop-owned"
+  },
+  "Torappu.UI.Shop.ShopDetailGPView": {
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.ShopDetailItemView": {
+    "_itemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopDetailMonthlySubView": {
+    "_itemText": "shop-contents"
+  },
+  "Torappu.UI.Shop.ShopDetailProgressGPRewardItemView": {
+    "_textItemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopDetailProgressGPView": {
+    "_textRemainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.ShopDetailSkinView": {
+    "_skinName": "shop-skin"
+  },
+  "Torappu.UI.Shop.ShopFurnitureItemView": {
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.ShopGPCommonItemView": {
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.ShopGPMonthlySubItem": {
+    "_itemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopQCConvertResultObj": {
+    "_itemName": "shop-name"
+  },
+  "Torappu.UI.Shop.ShopQCConvertState": {
+    "_textDesc": "shop-tokens"
+  },
+  "Torappu.UI.Shop.ShopSocialItemObject": {
+    "_cardName": "shop-name",
+    "_remainCount": "shop-remain"
+  },
+  "Torappu.UI.Shop.SkinShopBlindboxSkinListItemView": {
+    "_charName": "operator-character",
+    "_skinName": "shop-skin"
+  },
+  "Torappu.UI.Shop.SkinShopPerBlindboxItemView": {
+    "_remainCountText": "shop-remain"
+  },
+  "Torappu.UI.Shop.SkinShopPerItemView": {
+    "_charName": "operator-character",
+    "_skinName": "shop-skin"
+  },
+  "Torappu.UI.SiracusaMap.SiracusaMapBattleTaskPreviewView": {
+    "_stageDesc": "stage-description",
+    "_stageName": "stage-name"
+  },
+  "Torappu.UI.SiracusaMap.SiracusaMapStageStoryPreviewView": {
+    "_txtStageName": "stage-name"
+  },
   "Torappu.UI.Squad.SquadSharedCharHeadIcon": {
     "_charName": "operator-character"
+  },
+  "Torappu.UI.Stage.SixStarMilestoneItemView": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.Stage.StageButtonOnMap": {
+    "_stageNameText": "stage-name"
+  },
+  "Torappu.UI.Stage.StageKeyItemUnlockDialog": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.UI.Stage.StagePreviewInfoBasicPanel": {
+    "_stageDescText": "stage-description",
+    "_stageNameText": "stage-name",
+    "_textDangerDesc": "stage-label"
+  },
+  "Torappu.UI.Stage.StageZoneCrisisV2AvailPanel": {
+    "_stageName": "stage-name"
+  },
+  "Torappu.UI.Stage.StageZoneHomeCrisisToDoItem": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.Stage.StageZoneHomeRecentView": {
+    "_textStageName": "recent-stage"
+  },
+  "Torappu.UI.Stage.StageZoneHomeVecBreakV2ToDoItem": {
+    "_textStageName": "stage-name"
+  },
+  "Torappu.UI.Stage.StageZoneSpecialStoryOnlyPanel": {
+    "_stageDescText": "stage-description",
+    "_stageTitleText": "stage-name"
+  },
+  "Torappu.UI.Stage.StageZoneStoryOnlyPanel": {
+    "_stageDescText": "stage-description",
+    "_stageTitleText": "stage-name"
   },
   "Torappu.UI.TemplateCharSelect.Common.CommonCharSelectDetailPlugin": {
     "_name": "operator-character"
   },
   "Torappu.UI.TemplateShop.TemplateShopCharDetailView": {
     "_charName": "operator-character"
+  },
+  "Torappu.UI.TrainingCamp.TrainingCampStageSelectView": {
+    "_stageDescText": "stage-description",
+    "_stageNameText": "stage-name"
   },
   "Torappu.UI.UICharacterAttrDetailView": {
     "_name": "operator-character"
@@ -270,7 +906,37 @@
   "Torappu.UI.UICharacterProfessionFilterView": {
     "_selectedName": "subprofession"
   },
+  "Torappu.UI.UIItemDescFloatStageDropDetail": {
+    "_stageName": "drop-stage"
+  },
+  "Torappu.UI.UISkillTagView": {
+    "_contentTarget": "skill-tag"
+  },
+  "Torappu.UI.UITipsHolder": {
+    "_tipsText": "loading-tip"
+  },
+  "Torappu.UI.UIToast": {
+    "_textContent": "toast"
+  },
+  "Torappu.UI.UniEquip.UniEquipDescView": {
+    "_textPart1": "detail:moduleText"
+  },
   "Torappu.UI.UniEquip.UniEquipLevelUpSubProfessionView": {
     "_subProfessionTitle": "subprofession"
+  },
+  "Torappu.UI.UniEquip.UniEquipLevelUpView": {
+    "_confirmInfoText": "module-confirm"
+  },
+  "Torappu.UI.UniEquip.UniEquipSingleEquipView": {
+    "_equipChangeAttributeText": "module-info"
+  },
+  "Torappu.UI.UniEquip.UniEquipUnlockInfoItemView": {
+    "_descText": "module-info"
+  },
+  "Torappu.UI.UniEquip.UniEquipUnlockMissionItemView": {
+    "_missionDescText": "module-mission"
+  },
+  "Torappu.UI.UniEquip.UniEquipUnlockView": {
+    "_confirmInfoText": "module-confirm"
   }
 }

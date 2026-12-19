@@ -3,17 +3,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import uuid
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from . import WORDLIBRARY_VERSION
+from .interop import PROFILE
 from .util import sha256_file, write_json
+from .page_catalog import PAGE_PATH, MAX_BYTES, validate_catalog
 
 MANIFEST = "ARKLOCALIZER_MANIFEST.json"
 METADATA = "WORDLIBRARY.json"
 TRANSLATIONS = "BepInEx/Translation/"
 REPOSITORY = "2845086683/ArknightsLocalizationToolkit"
+PACK_FILES = ("10_i18n.txt", "15_format_regex.txt", "20_tables.txt", "30_story.txt")
 
 
 def library_root(project: Path) -> Path:
@@ -22,6 +27,31 @@ def library_root(project: Path) -> Path:
 
 def official_relative(locale: str) -> str:
     return f"runtime/{locale}-zh-offline-final"
+
+
+def v3_relative(locale: str) -> str:
+    return f"wordlibraries/v3/{locale}"
+
+
+def v3_marker() -> dict:
+    return {"schema": 3, "version": WORDLIBRARY_VERSION}
+
+
+def validate_feed(manifest: dict, locale: str) -> None:
+    """A v3 Git feed contains data only. Runtime manifests have additional files."""
+    if (manifest.get("source_locale") != locale or manifest.get("interop_profile") != PROFILE
+            or manifest.get("wordlibrary", {}).get("schema") != 3
+            or not re.fullmatch(r"preview|\d+\.\d+\.\d+", str(manifest["wordlibrary"].get("version", "")))):
+        raise ValueError("页面词库区服、版本或运行环境不匹配")
+    expected = {f"{TRANSLATIONS}zh/Text/{name}" for name in PACK_FILES} | {PAGE_PATH}
+    entries = word_entries(manifest)
+    if (len(entries) != len(expected) or len(manifest["files"]) != len(expected)
+            or {f["path"] for f in entries} != expected
+            or any(not 0 < f["bytes"] < 100 * 1024**2 or not re.fullmatch(r"[0-9a-f]{64}", f["sha256"])
+                   for f in entries)):
+        raise ValueError("页面词库须包含四份通用词典及完整页面数据")
+    if not all(manifest.get("page_catalog", {}).get(key) for key in ("events", "gameplay", "id_scopes")):
+        raise ValueError("页面词库缺少活动、玩法或文本 ID 数据")
 
 
 def official_id(locale: str) -> str:
@@ -107,6 +137,8 @@ def verify(path: Path) -> dict:
         item = safe_child(path, entry["path"])
         if not item.is_file() or item.stat().st_size != entry["bytes"] or sha256_file(item) != entry["sha256"]:
             raise ValueError(f"词库文件校验失败：{entry['path']}")
+    if any(entry["path"] == PAGE_PATH for entry in manifest["files"]):
+        validate_catalog(path / PAGE_PATH, manifest["source_locale"])
     return manifest
 
 
@@ -120,6 +152,8 @@ def import_library(project: Path, source: Path, *, official: bool = False) -> Li
     metadata = {"schema": 1, "id": identifier, "name": name, "locale": locale}
     if official:
         metadata.update(repository=REPOSITORY, remote_path=official_relative(locale))
+        if manifest.get("wordlibrary", {}).get("schema") == 3:
+            metadata.update(remote_path=v3_relative(locale), version=manifest["wordlibrary"]["version"])
     elif (source / METADATA).exists():
         metadata = json.loads((source / METADATA).read_text(encoding="utf-8-sig"))
         identifier = str(uuid.UUID(metadata["id"]))
@@ -149,3 +183,12 @@ def translation_entries(manifest: dict) -> list[dict]:
     if not entries or any(not entry["path"].endswith(".txt") for entry in entries):
         raise ValueError("远程词库没有有效的文本词典")
     return entries
+
+
+def word_entries(manifest: dict) -> list[dict]:
+    # A dictionary update never supplies assemblies, configuration or arbitrary
+    # paths under ArkLocalizer. The optional layer has one fixed data path.
+    pages = [entry for entry in manifest["files"] if entry["path"] == PAGE_PATH]
+    if len(pages) > 1 or (pages and not 0 < pages[0]["bytes"] <= MAX_BYTES):
+        raise ValueError("无效的页面词库清单")
+    return translation_entries(manifest) + pages

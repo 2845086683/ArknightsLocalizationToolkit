@@ -58,6 +58,8 @@ def verify_archive(executable: Path, prefix: Path) -> None:
         "_tcl_data/init.tcl": prefix / "Library/lib/tcl8.6/init.tcl",
         "_tk_data/tk.tcl": prefix / "Library/lib/tk8.6/tk.tcl",
         "tools/runtime/BepInEx.cfg": PROJECT / "tools/runtime/BepInEx.cfg",
+        **{f"arklocalizer/launcher_{scale}.png": PROJECT / f"arklocalizer/launcher_{scale}.png"
+           for scale in (100, 125, 150, 175, 200, 250)},
     }
     names = {name.replace("\\", "/"): name for name in archive.toc}
     for name, source in expected.items():

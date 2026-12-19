@@ -29,14 +29,18 @@ a = Analysis(
     [str(project / "launcher_entry.pyw")],
     pathex=[str(project)],
     binaries=[(str(tk_bin / name), ".") for name in ("tcl86t.dll", "tk86t.dll")],
-    datas=[(str(project / "tools" / "runtime" / "BepInEx.cfg"), "tools/runtime")],
+    datas=[(str(project / "tools" / "runtime" / "BepInEx.cfg"), "tools/runtime"),
+           (str(project / "tools/runtime/unity-libs/2021.3.39.zip"), "tools/runtime/unity-libs"),
+           (str(project / "arklocalizer" / "home_buttons.json"), "arklocalizer"),
+           (str(project / "arklocalizer" / "event_reward.png"), "arklocalizer"),
+           (str(project / "arklocalizer" / "launcher_*.png"), "arklocalizer")],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
     # Font extraction/staging runs in the separate maintainer Python CLI, not
     # the frozen installer. Do not bundle UnityPy and the asset extractor.
-    excludes=["arklocalizer.cn_font"],
+    excludes=["arklocalizer.cn_font", "arklocalizer.extractor", "UnityPy", "PIL"],
     noarchive=False,
     optimize=0,
 )
@@ -55,4 +59,5 @@ exe = EXE(
     name="明日方舟汉化启动器", debug=False, bootloader_ignore_signals=False,
     strip=False, upx=False, console=False, disable_windowed_traceback=False,
     version=version_info,
+    icon=str(project / "tools" / "launcher.ico"),
 )
