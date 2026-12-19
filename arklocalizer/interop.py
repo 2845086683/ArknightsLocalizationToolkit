@@ -1,6 +1,7 @@
 """Prepare a private Cpp2IL input for the Windows v29 type layout."""
 from __future__ import annotations
 
+import configparser
 import hashlib
 import os
 import struct
@@ -12,9 +13,69 @@ from .util import PROJECT_ROOT, is_within, read_json, sha256_file, write_json
 SOURCE = "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat"
 DEST = "BepInEx/interop-input/meta-v29.dat"
 PROFILE = "unity-v29-ark-1"
+CORE = "BepInEx/core/BepInEx.Core.dll"
+CONFIG = "BepInEx/config/BepInEx.cfg"
+# The v2 archive is labelled pre.2, its actual Core DLL reports be.697.
+LEGACY_CORE_SHA256 = "25098c1d5d71341c0dc07184a06ce3a43f8c2398249741e31cdd7946d1ab27f2"
+OLD_RUNTIME = "检测到旧版 BepInEx be.697"
+REPAIR_HINT = "请选择对应区服的 v3 页面词库，点击「安装 / 修复并启动」。"
 UNITY_LIBS = "BepInEx/unity-libs/2021.3.39.zip"
 UNITY_ZIP = PROJECT_ROOT / "tools/runtime/unity-libs" / Path(UNITY_LIBS).name
 UNITY_SHA256 = "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
+
+
+def _metadata_configured(root: Path) -> bool:
+    parser = configparser.ConfigParser(interpolation=None, empty_lines_in_values=False)
+    try:
+        parser.read_string((root / CONFIG).read_text(encoding="utf-8-sig"))
+        return parser.get("IL2CPP", "GlobalMetadataPath", fallback="").replace("\\", "/") == DEST
+    except (OSError, UnicodeError, configparser.Error):
+        return False
+
+
+def check_stage(stage: Path, manifest: dict) -> None:
+    """Never reinstall the frozen v2 loader from an old library or a source checkout."""
+    files = {Path(f["path"]).as_posix().casefold(): f for f in manifest["files"]}
+    core = files.get(CORE.casefold())
+    if not core:
+        if manifest.get("wordlibrary", {}).get("schema") == 3:
+            raise ValueError("词库缺少启动组件，请解压完整 Release 附件后安装。")
+        return
+    if core["sha256"] == LEGACY_CORE_SHA256 or manifest.get("interop_profile") != PROFILE:
+        raise ValueError("所选词库包含旧版运行时，无法用于当前客户端。" + REPAIR_HINT
+                         + "如无可选词库，请完整解压 Release 附件，勿使用 Source code。")
+    if CONFIG.casefold() not in files or not _metadata_configured(stage):
+        raise ValueError("所选词库的互操作配置不完整，请重新解压完整发布包。")
+
+
+def startup_issue(game: Path, install: dict | None) -> str:
+    """Check the active loader, independently of the selected pack and past log files."""
+    core = game / CORE
+    if not install:
+        if (game / "winhttp.dll").is_file() and core.is_file() and sha256_file(core) == LEGACY_CORE_SHA256:
+            return OLD_RUNTIME
+        return ""
+    staged = install.get("staging_manifest", {})
+    tracked = {f["path"].casefold(): f for f in install.get("files", [])}
+    expected = tracked.get(CORE.casefold())
+    if not expected and not core.is_file():
+        return ""
+    actual = sha256_file(core) if core.is_file() else None
+    if actual == LEGACY_CORE_SHA256:
+        return OLD_RUNTIME
+    if not expected or actual != expected.get("sha256"):
+        return "游戏目录的 BepInEx 核心文件缺失或已更改"
+    if staged.get("interop_profile") != PROFILE:
+        return "游戏目录仍使用旧版汉化运行时"
+    if not _metadata_configured(game):
+        return "游戏目录未启用兼容元数据"
+    row = tracked.get(DEST.casefold())
+    path = game / DEST
+    if (not row or not row.get("source_sha256") or not path.is_file()
+            or path.is_symlink() or not is_within(path.resolve(), game.resolve())
+            or sha256_file(path) != row.get("sha256")):
+        return "兼容元数据缺失或已更改"
+    return ""
 
 
 def unity_libraries() -> bytes:

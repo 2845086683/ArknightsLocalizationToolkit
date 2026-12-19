@@ -364,7 +364,14 @@ class LauncherApp(LauncherView, LibraryUpdatesUI, tk.Tk):
 
         def worker():
             scan = scan_configured_client(config)
-            stage = runtime_for(self.project, config) if action == "install" else None
+            runtime = scan["runtime"]
+            repair = action == "launch" and runtime.get("startup_issue") and runtime["state"] == "needs_repair"
+            stage = None
+            if (action == "install" or repair) and not scan["running_processes"]:
+                from .interop import check_stage
+                from .libraries import read_manifest
+                stage = runtime_for(self.project, config)
+                check_stage(stage, read_manifest(stage))
             return scan, stage
 
         def ready(result):
@@ -374,7 +381,8 @@ class LauncherApp(LauncherView, LibraryUpdatesUI, tk.Tk):
                 self._error("游戏已在运行，请先关闭 Arknights.exe。")
                 return
             state = scan["runtime"]["state"]
-            if action == "install":
+            issue = scan["runtime"].get("startup_issue")
+            if action == "install" or (action == "launch" and stage is not None):
                 if state == "orphaned":
                     self._error("请先在「维护工具」中卸载汉化，清理旧版残留。")
                     return
@@ -385,9 +393,13 @@ class LauncherApp(LauncherView, LibraryUpdatesUI, tk.Tk):
                 if len(short_name) > 34:
                     short_name = short_name[:33] + "…"
                 details = f"将安装或修复「{short_name}」，随后启动游戏。"
+                if issue:
+                    title = f"启动前需要修复  ·  {config.locale.upper()}"
+                    details = f"{issue}。将使用「{short_name}」修复并启动。"
 
                 def confirm_install():
-                    self._confirm(title, details, "安装并启动", lambda: self._install(config, stage))
+                    self._confirm(title, details, "修复并启动" if issue else "安装并启动",
+                                  lambda: self._install(config, stage))
 
                 if state == "foreign":
                     self._confirm(
@@ -416,6 +428,9 @@ class LauncherApp(LauncherView, LibraryUpdatesUI, tk.Tk):
                     "danger",
                 )
             else:
+                if issue:
+                    self._error(f"{issue}，未找到本工具的安装清单。请先确认游戏目录，再选择「安装 / 修复并启动」。")
+                    return
 
                 def start():
                     def worker():
@@ -525,6 +540,8 @@ class LauncherApp(LauncherView, LibraryUpdatesUI, tk.Tk):
             ),
         }
         title, color, detail = mapping.get(runtime["state"], (runtime["state"], "#D1D9DF", ""))
+        if issue := runtime.get("startup_issue"):
+            title, color, detail = "启动前需要修复", "#FF9886", issue
         if runtime.get("runtime_pending"):
             detail = "运行期配置写入中"
         if result.get("translation_pack", {}).get("update_available") and runtime["state"] == "installed":

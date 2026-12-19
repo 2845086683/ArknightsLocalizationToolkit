@@ -1,10 +1,10 @@
-# 明日方舟 PC 日服／美服离线中文工具 · 启动器 v3.0
+# 明日方舟 PC 日服／美服离线中文工具 · 启动器 v3.0.1
 
 > 项目作者B站主页：[繁花掠影](https://space.bilibili.com/13552115)
 >
 > 相关视频教程[点击此处查看](https://www.bilibili.com/video/BV1sXb96BEnB/)
 
-[下载 v3.0.0 完整包](https://github.com/2845086683/ArknightsLocalizationToolkit/releases/download/3.0.0/ArknightsLocalizationToolkit-v3.0.0.zip) · [查看更新说明](https://github.com/2845086683/ArknightsLocalizationToolkit/releases/tag/3.0.0)
+[下载 v3.0.1 完整包](https://github.com/2845086683/ArknightsLocalizationToolkit/releases/download/3.0.1/ArknightsLocalizationToolkit-v3.0.1.zip) · [查看更新说明](https://github.com/2845086683/ArknightsLocalizationToolkit/releases/tag/3.0.1)
 
 ## 功能概述
 
@@ -38,9 +38,9 @@
 
 ### 1. 启动工具
 
-将 Release 附件 `ArknightsLocalizationToolkit-v3.0.0.zip` 完整解压到独立目录，双击 `明日方舟汉化启动器.exe`。GitHub 自动生成的 Source code 压缩包缺少完整运行时。
+将 Release 附件 `ArknightsLocalizationToolkit-v3.0.1.zip` 完整解压到独立目录，双击 `明日方舟汉化启动器.exe`。GitHub 自动生成的 Source code 压缩包缺少完整运行时。
 
-从旧版或预览版升级后，请退出游戏，确认区服和客户端路径，再点一次 **安装 / 修复并启动**。启动器会安装新版插件，并为 Unity 2021.3.39 提供本地基础库。首次生成程序集需要几分钟，完成后会复用缓存。
+从旧版或预览版升级后，请退出游戏，确认区服和客户端路径，再点一次 **安装 / 修复并启动**。启动器和游戏目录分别更新。若发现旧版 BepInEx，点击「仅启动游戏」也会先提示修复。启动器会安装新版插件，并为 Unity 2021.3.39 提供本地基础库。首次生成程序集需要几分钟，完成后会复用缓存。
 
 首页显示当前客户端的汉化状态、所选词库和更新提示。左侧栏目可在同一窗口切换，也可按 `Ctrl+1` 到 `Ctrl+6`。需要确认的操作显示在窗口底部，按 `Esc` 或切换栏目即可取消待确认的操作。
 
@@ -101,7 +101,7 @@ C:\YostarGames\Arknights_JP\Arknights.exe
 
 如需生成连接诊断报告，可运行 `明日方舟汉化启动器.exe --check-updates 更新检查.json`；它使用相同更新流程，仅检查并写入报告，不下载更新或修改游戏。
 
-- **词库更新**　v3 页面词库从默认分支的 `wordlibraries/v3/en` 或 `wordlibraries/v3/jp` 读取清单，锁定同一提交，只下载四份通用词典及 `pages.json.gz` 中有变化的文件。[GitHub Actions](https://github.com/2845086683/ArknightsLocalizationToolkit/actions/workflows/update-wordlibraries.yml) 计划在北京时间每天零点检查游戏数据，按区服独立构建并校验。旧版词库保留最后一份数据，停止维护。自建词库保留独立来源。
+- **词库更新**　v3 页面词库从默认分支的 `wordlibraries/v3/en` 或 `wordlibraries/v3/jp` 读取清单，锁定同一提交，只下载四份通用词典及 `pages.json.gz` 中有变化的文件。[GitHub Actions](https://github.com/2845086683/ArknightsLocalizationToolkit/actions/workflows/update-wordlibraries.yml) 计划在北京时间每天零点检查游戏数据，按区服独立构建并校验。旧版官方词库已从主分支移除，旧版用户请通过软件更新升级。自建词库保留独立来源。
 - **软件更新**　启动器检查正式 Release。使用 `preview` 词库的预览包也可升级到同版本号的正式包。更新时下载唯一的 `ArknightsLocalizationToolkit*.zip`，核对 GitHub 返回的 SHA-256。退出后替换完整 Release 中的启动器、代码和构建工具，以及双服官方词库（包含翻译文本）；官方库按固定 ID 识别，改名后仍能更新。自建词库全部文件保持不变，用户配置、构建环境及缓存保留。代码目录整体替换，移除已废弃的旧模块。已有游戏文件需要再点“安装 / 修复并启动”才会更新。
 - **来源可切换**：支持 GitHub 直连或 GitHub 镜像。预填 `https://gh-proxy.com/`；镜像地址可随时改成其他 HTTPS 前缀。HTTP(S) 代理也在“更新连接”栏目设置。
 - **失败恢复**：下载到临时目录并逐文件校验后才替换；词库旧版保存在 `runtime/.backups`。软件更新保留 EXE 的 `.previous` 备份，代码与官方词库备份、安装计划和日志位于 `work/updates`；安装失败会恢复已经替换的文件及目录。
@@ -157,6 +157,12 @@ $Runtime = Join-Path $Project ("runtime\{0}-{1}" -f $Locale, $Stamp)
 ```
 
 如果只需要根据最新公开仓库重建词库，可省略两条 `extract-client` 命令，并从 `build-pack` 中移除 `--local-source-root`、`--local-story-root`；不过游戏刚更新时，保留客户端提取结果能覆盖尚未进入公开仓库的新文本。
+
+## 从旧版升级后仍无法启动
+
+如果本次启动的 `BepInEx/LogOutput.log` 首行显示 `be.697`，请退出游戏，核对启动器选择的 `Arknights.exe`。选中对应区服的「页面汉化 3.0.0」，点击「安装 / 修复并启动」。修复成功后新日志首行应为 `be.793`。本次启动器补丁版本为 3.0.1，词库版本仍为 3.0.0。
+
+如果只看到旧词库，请把 Release 完整 ZIP 解压到新目录后再操作。更新词库只替换数据，无法替换游戏目录中的旧加载器。
 
 ## 游戏更新后的处理
 

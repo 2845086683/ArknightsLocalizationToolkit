@@ -6,7 +6,7 @@ from pathlib import Path
 from tkinter import filedialog
 
 from . import LAUNCHER_VERSION
-from .libraries import REPOSITORY, discover, import_library, read_manifest
+from .libraries import REPOSITORY, discover, import_library, official_id, read_manifest
 from .launcher_backend import normalize_proxy, save_config
 from .updates import (
     GitHub,
@@ -37,7 +37,7 @@ class LibraryUpdatesUI:
         selected = self.config_data.selected_libraries.get(locale)
         library = next((item for item in self.libraries if item.id == selected), None)
         if library is None and not selected and self.libraries:
-            library = self.libraries[0]
+            library = next((item for item in self.libraries if item.id == official_id(locale)), self.libraries[0])
         self.library_combo.configure(values=[item.label for item in self.libraries])
         self.library_var.set(
             library.label if library else "请选择词库" if self.libraries else "此区服暂无词库，请导入"
@@ -53,6 +53,8 @@ class LibraryUpdatesUI:
             pages = manifest.get("page_catalog", build.get("pages", {}))
             status = f"页面词库 · {pages['id_scopes']:,} 个文本 ID" if pages.get("id_scopes") else "通用词典"
             self.library_detail.set(f"直连模式  ·  {status}  ·  数据源 {revision}")
+        elif any(f["path"].casefold() == "bepinex/core/bepinex.core.dll" for f in manifest["files"]):
+            self.library_detail.set("旧运行时不可安装，请改选 v3 页面词库")
         else:
             self.library_detail.set(f"ID：{library.id}  ·  Git：{revision}")
 

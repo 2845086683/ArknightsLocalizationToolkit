@@ -19,9 +19,8 @@ from .xunity import DEFAULT_TMP_FONT, offline_config
 
 BEPINEX_ARCHIVE = "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip"
 XUNITY_ARCHIVE = "XUnity.AutoTranslator-BepInEx-IL2CPP-5.6.1.zip"
-RICH_TEXT_FIX_PLUGIN = PROJECT_ROOT / "tools" / "runtime" / "ArknightsLocalization.RichTextFix.dll"
-# The frozen v2 data uses a different companion from the direct loader.
-DIRECT_PLUGIN = RICH_TEXT_FIX_PLUGIN.parent / "direct" / RICH_TEXT_FIX_PLUGIN.name
+RICH_TEXT_FIX_PLUGIN = PROJECT_ROOT / "tools" / "runtime" / "direct" / "ArknightsLocalization.RichTextFix.dll"
+DIRECT_PLUGIN = RICH_TEXT_FIX_PLUGIN
 RICH_TEXT_FIX_DESTINATION = PurePosixPath(
     "BepInEx/plugins/ArknightsLocalization/ArknightsLocalization.RichTextFix.dll"
 )
@@ -445,6 +444,7 @@ def _running_game_processes(game_dir: Path | None = None) -> list[dict[str, str]
 def plan_install(staging_root: Path, game_dir: Path, *, _derived: dict | None = None) -> dict[str, Any]:
     game_dir = validate_game_directory(game_dir)
     manifest = json.loads((staging_root / "ARKLOCALIZER_MANIFEST.json").read_text(encoding="utf-8"))
+    interop.check_stage(staging_root, manifest)
     actions = []
     if manifest.get("interop_profile") == interop.PROFILE and (game_dir / "GameAssembly.dll").is_file():
         def local_input(name: str, data: bytes, **extra):

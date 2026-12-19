@@ -249,13 +249,10 @@ def check_updates(project: Path, config, *, force=False, client=None) -> dict:
                     if manifest is None:
                         result.setdefault("skipped", {})[library.id] = "远端尚未发布 v3 词库，已保留本地版本。"
                         continue
-                elif library.remote_path in {official_relative(library.locale), f"outputs/runtime/{library.locale}-zh-offline-final"}:
-                    remote_path = official_relative(library.locale)
-                    manifest = fetch(remote_path, optional=True)
-                    if manifest is None:
-                        # Older Git commits/releases still contain the old layout.
-                        remote_path = f"outputs/runtime/{library.locale}-zh-offline-final"
-                        manifest = fetch(remote_path)
+                elif library.remote_path in {prefix + official_relative(library.locale)
+                                              for prefix in ("", "output/", "outputs/")}:
+                    result.setdefault("skipped", {})[library.id] = "旧词库已下线，请使用完整软件包升级到 v3。"
+                    continue
                 else:
                     manifest = fetch(remote_path)
                 if manifest.get("source_locale") != library.locale: raise ValueError("远程词库区服不匹配")

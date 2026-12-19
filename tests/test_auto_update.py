@@ -16,7 +16,7 @@ from arklocalizer import auto_update as updater
 from arklocalizer import updates
 from arklocalizer.interop import PROFILE
 from arklocalizer.launcher_backend import LauncherConfig
-from arklocalizer.libraries import (MANIFEST, METADATA, REPOSITORY, identify, official_id,
+from arklocalizer.libraries import (MANIFEST, METADATA, REPOSITORY, identify, official_id, official_relative,
                                     v3_relative, validate_feed, verify)
 from arklocalizer.library_migration import PAGE_PREVIEW_IDS
 from arklocalizer.util import read_json, sha256_file, write_json
@@ -30,10 +30,16 @@ def file_hashes(root: Path) -> dict:
 
 class UpdateTests(unittest.TestCase):
     def setUp(self):
-        # Keep the v2 fixtures runnable after the stable cutover.
-        preview = patch.object(updater, "WORDLIBRARY_VERSION", "preview")
-        preview.start()
-        self.addCleanup(preview.stop)
+        self.page_stats = dict(events={"stage_paired": 2}, gameplay={"sandbox": 2}, id_scopes=1)
+        def build_pages(data, locale, destination, **kwargs):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(gzip.compress(json.dumps(dict(
+                schema=1, locale=locale, rules={"id:1": {"old": "中文"}}, **self.page_stats
+            )).encode(), mtime=0))
+            return self.page_stats
+        builder = patch.object(updater, "build_catalog", side_effect=build_pages)
+        builder.start()
+        self.addCleanup(builder.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.project = Path(self.temporary.name)
@@ -58,6 +64,7 @@ class UpdateTests(unittest.TestCase):
             (root / "i18n").mkdir(parents=True)
             (root / "i18n/string_map.txt").write_text(f"[start]{ui}\n", encoding="utf-8")
             write_json(root / "gamedata/excel/item_table.json", {"items": {"item_1": {"name": item}}})
+            write_json(root / "gamedata/excel/main_text.json", {})
             (root / "gamedata/story").mkdir(parents=True)
             (root / "gamedata/story/start.txt").write_text(story + "\n", encoding="utf-8")
         self.git("init", "-q")
@@ -71,7 +78,7 @@ class UpdateTests(unittest.TestCase):
                          "trees": {locale: self.git("rev-parse", f"HEAD:{locale}")
                                    for locale in ("en", "cn")}}
         for locale in updater.LOCALES:
-            runtime = self.project / updater.official_relative(locale)
+            runtime = self.project / v3_relative(locale)
             text = runtime / "BepInEx" / updater.TEXT
             for index, name in enumerate(updater.PACK_FILES):
                 pairs = [] if name == "15_format_regex.txt" else [(f"old {locale} {index}", "旧译文")]
@@ -80,22 +87,26 @@ class UpdateTests(unittest.TestCase):
             (runtime / "plugin.dll").write_bytes(b"unchanged plugin")
             entries = [{"path": path.relative_to(runtime).as_posix(), "bytes": path.stat().st_size,
                         "sha256": sha256_file(path)} for path in sorted(text.glob("*.txt"))]
-            entries.append({"path": "plugin.dll", "bytes": 16, "sha256": sha256_file(runtime / "plugin.dll")})
+            pages = runtime / updater.PAGE_PATH
+            build_pages(self.data, locale, pages)
+            entries.append({"path": updater.PAGE_PATH, "bytes": pages.stat().st_size, "sha256": sha256_file(pages)})
             write_json(runtime / updater.MANIFEST,
-                       {"source_locale": locale, "offline_only": True, "font": "keep-font", "files": entries})
-        self.plan = {"schema": 1, "locale": "en", "upstream": self.snapshot, "builder_sha256": updater.builder_digest(self.project)}
+                       {"source_locale": locale, "interop_profile": PROFILE,
+                        "wordlibrary": updater.v3_marker(), "page_catalog": self.page_stats,
+                        "offline_only": True, "font": "keep-font", "files": entries})
+        self.plan = {"schema": 3, "locale": "en", "upstream": self.snapshot, "builder_sha256": updater.builder_digest(self.project)}
         write_json(self.work / "build-plan.json", self.plan)
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.data), *args], text=True).strip()
 
     def test_real_build_preserves_runtime_and_is_repeatable(self):
-        before = {locale: read_json(self.project / updater.official_relative(locale) / updater.MANIFEST)
+        before = {locale: read_json(self.project / v3_relative(locale) / updater.MANIFEST)
                   for locale in updater.LOCALES}
         updater.build(self.project, self.data, self.work, "en")
-        self.assertEqual(read_json(self.project / updater.STATE / "en.json")["upstream"], self.plan["upstream"])
+        self.assertEqual(read_json(self.project / updater.STATE / "v3" / "en.json")["upstream"], self.plan["upstream"])
         for locale in updater.LOCALES:
-            runtime = self.project / updater.official_relative(locale)
+            runtime = self.project / v3_relative(locale)
             manifest = read_json(runtime / updater.MANIFEST)
             self.assertEqual(manifest["font"], "keep-font")
             self.assertEqual(manifest["files"][-1], before[locale]["files"][-1])
@@ -109,12 +120,12 @@ class UpdateTests(unittest.TestCase):
             self.assertGreaterEqual(validation["mappings"], 3)
             if locale == "en":
                 self.assertEqual(manifest["wordlibrary_build"]["resource_versions"]["en"], "26-11-03-en")
-        hashes = file_hashes(self.project / "runtime")
+        hashes = file_hashes(self.project / "wordlibraries")
         updater.build(self.project, self.data, self.work, "en")
-        self.assertEqual(hashes, file_hashes(self.project / "runtime"))
+        self.assertEqual(hashes, file_hashes(self.project / "wordlibraries"))
 
     def test_en_can_publish_when_jp_data_is_broken(self):
-        jp = self.project / updater.official_relative("jp")
+        jp = self.project / v3_relative("jp")
         hashes = file_hashes(jp)
         shutil.rmtree(self.data / "jp")
         self.git("add", "-A")
@@ -123,11 +134,11 @@ class UpdateTests(unittest.TestCase):
         write_json(self.work / "build-plan.json", self.plan)
         updater.build(self.project, self.data, self.work, "en")
         self.assertEqual(hashes, file_hashes(jp))
-        self.assertTrue((self.project / updater.STATE / "en.json").exists())
-        self.assertFalse((self.project / updater.STATE / "jp.json").exists())
+        self.assertTrue((self.project / updater.STATE / "v3" / "en.json").exists())
+        self.assertFalse((self.project / updater.STATE / "v3" / "jp.json").exists())
 
     def test_check_skips_unrelated_commit_but_rebuilds_cn_and_code_changes(self):
-        write_json(self.project / updater.STATE / "en.json", self.plan)
+        write_json(self.project / updater.STATE / "v3" / "en.json", self.plan)
         with patch.object(updater, "upstream_snapshot", return_value=self.snapshot):
             self.assertFalse(updater.needs_build(self.plan, updater.check(self.project, self.work, "en")))
         unrelated = copy.deepcopy(self.plan)
@@ -142,7 +153,7 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue(updater.needs_build({}, self.plan))
 
     def test_jp_build_has_its_own_state_and_version(self):
-        en = self.project / updater.official_relative("en")
+        en = self.project / v3_relative("en")
         hashes = file_hashes(en)
         plan = copy.deepcopy(self.plan)
         plan["locale"] = "jp"
@@ -151,8 +162,8 @@ class UpdateTests(unittest.TestCase):
         write_json(self.work / "build-plan.json", plan)
         updater.build(self.project, self.data, self.work, "jp")
         self.assertEqual(hashes, file_hashes(en))
-        self.assertFalse((self.project / updater.STATE / "en.json").exists())
-        self.assertEqual(read_json(self.project / updater.STATE / "jp.json")["resource_versions"],
+        self.assertFalse((self.project / updater.STATE / "v3" / "en.json").exists())
+        self.assertEqual(read_json(self.project / updater.STATE / "v3" / "jp.json")["resource_versions"],
                          {"jp": "26-11-03-jp", "cn": "26-11-03-cn"})
 
     def test_snapshot_ignores_other_server(self):
@@ -163,7 +174,7 @@ class UpdateTests(unittest.TestCase):
 
     def test_client_regex_survives_and_new_rule_takes_precedence(self):
         pack = self.work / "pack"
-        runtime = self.project / updater.official_relative("en")
+        runtime = self.project / v3_relative("en")
         old_only = (r'r:"\Aold (?<p0>.*?)\z"', '"旧${p0}"')
         old_shared = (r'r:"\Ashared (?<p0>.*?)\z"', '"原${p0}"')
         new_shared = (old_shared[0], '"新${p0}"')
@@ -179,11 +190,11 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual([decode_translation_line(line) for line in lines], [old_only, new_shared])
 
     def test_hash_mismatch_aborts(self):
-        path = self.project / updater.official_relative("en") / "BepInEx" / updater.TEXT / "10_i18n.txt"
+        path = self.project / v3_relative("en") / "BepInEx" / updater.TEXT / "10_i18n.txt"
         path.write_text("tampered=value\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Baseline manifest hash mismatch"):
             updater.build(self.project, self.data, self.work, "en")
-        self.assertFalse((self.project / updater.STATE / "en.json").exists())
+        self.assertFalse((self.project / updater.STATE / "v3" / "en.json").exists())
 
     def test_wrong_commit_or_dirty_upstream_aborts(self):
         wrong = copy.deepcopy(self.plan)
@@ -229,7 +240,7 @@ class PageFeedTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name)
-        self.root = self.project / updater.official_relative("en")
+        self.root = self.project / official_relative("en")
         self.commit = "c" * 40
         self.calls = []
         self.downloads = []
@@ -249,7 +260,7 @@ class PageFeedTests(unittest.TestCase):
         write_json(self.root / MANIFEST, self.feed)
         # v2 software updaters used the conventional runtime path even for incoming v3 packages.
         write_json(self.root / METADATA, dict(id=official_id("en"), name="test", locale="en",
-                   repository=REPOSITORY, remote_path=updater.official_relative("en")))
+                   repository=REPOSITORY, remote_path=official_relative("en")))
 
     def json(self, url, **kwargs):
         if url.endswith("/commits/main"):
@@ -316,10 +327,11 @@ class PageFeedTests(unittest.TestCase):
         with patch.object(updates, "WORDLIBRARY_VERSION", updates.__version__):
             self.assertFalse(updates.software_available(dict(tag_name=updates.__version__)))
         self.assertEqual(updates.version_key("v3.0"), (3, 0, 0))
-        with patch.object(updater, "WORDLIBRARY_VERSION", updates.__version__), patch.object(updater, "upstream_snapshot") as read:
+        with patch.object(updater, "upstream_snapshot") as read:
             self.assertEqual(updater.check(self.project, self.project, "en", generation="v2", force=True), {})
             read.assert_not_called()
-        self.assertNotEqual(updater.state_path(self.project, "en", "v3"), updater.state_path(self.project, "en", "v2"))
+        with self.assertRaises(ValueError):
+            updater.state_path(self.project, "en", "v2")
 
 
 if __name__ == "__main__":

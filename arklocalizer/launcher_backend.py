@@ -309,7 +309,12 @@ def record_runtime(project: Path, config: LauncherConfig, runtime: Path) -> None
 
 def launch_game(config: LauncherConfig) -> subprocess.Popen[bytes]:
     executable, game_dir = configured_game(config)
-    from .interop import refresh_input
+    from .interop import REPAIR_HINT, refresh_input, startup_issue
+    from .util import read_json
+    manifest = game_dir / "ArknightsLocalizationToolkit.install.json"
+    issue = startup_issue(game_dir, read_json(manifest) if manifest.is_file() else None)
+    if issue:
+        raise ValueError(f"{issue}。{REPAIR_HINT}")
     refresh_input(game_dir)
     flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     return subprocess.Popen([str(executable)], cwd=game_dir, creationflags=flags)
