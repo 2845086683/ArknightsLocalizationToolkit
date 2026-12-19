@@ -38,8 +38,8 @@
         },
         "activity_table.json": {
           "paired": 16743,
-          "outside_flat": 654,
           "progress_candidates": 5813,
+          "outside_flat": 654,
           "templates": 375
         },
         "arkvent_table.json": {},
@@ -60,8 +60,8 @@
         },
         "campaign_table.json": {
           "paired": 19,
-          "templates": 4,
-          "outside_flat": 3
+          "outside_flat": 3,
+          "templates": 4
         },
         "chapter_table.json": {
           "paired": 4
@@ -90,8 +90,8 @@
         },
         "climb_tower_table.json": {
           "paired": 808,
-          "outside_flat": 12,
           "progress_candidates": 89,
+          "outside_flat": 12,
           "templates": 1
         },
         "clue_data.json": {
@@ -122,14 +122,14 @@
         "gamedata_const.json": {
           "paired": 298,
           "progress_candidates": 1,
-          "templates": 2,
-          "outside_flat": 12
+          "outside_flat": 12,
+          "templates": 2
         },
         "handbook_info_table.json": {
           "paired": 8717,
           "outside_flat": 2191,
-          "templates": 1,
-          "progress_candidates": 13
+          "progress_candidates": 13,
+          "templates": 1
         },
         "handbook_table.json": {},
         "handbook_team_table.json": {
@@ -148,8 +148,8 @@
         },
         "main_text.json": {
           "paired": 10578,
-          "outside_flat": 3344,
           "templates": 128,
+          "outside_flat": 3344,
           "progress_candidates": 198
         },
         "medal_table.json": {
@@ -166,36 +166,36 @@
         },
         "open_server_table.json": {
           "paired": 193,
-          "outside_flat": 3,
-          "progress_candidates": 136
+          "progress_candidates": 136,
+          "outside_flat": 3
         },
         "player_avatar_table.json": {},
         "range_table.json": {},
         "replicate_table.json": {},
         "retro_table.json": {
           "paired": 4961,
-          "outside_flat": 293,
           "progress_candidates": 41,
+          "outside_flat": 293,
           "templates": 1
         },
         "roguelike_table.json": {},
         "roguelike_topic_table.json": {
           "paired": 56164,
-          "progress_candidates": 2035,
+          "templates": 2602,
           "outside_flat": 1106,
-          "templates": 2602
+          "progress_candidates": 2035
         },
         "sandbox_perm_table.json": {
           "paired": 5731,
           "outside_flat": 272,
-          "progress_candidates": 645,
-          "templates": 17
+          "templates": 17,
+          "progress_candidates": 645
         },
         "sandbox_table.json": {},
         "shop_client_table.json": {
           "paired": 824,
-          "outside_flat": 47,
-          "progress_candidates": 6
+          "progress_candidates": 6,
+          "outside_flat": 47
         },
         "skill_table.json": {
           "paired": 21310,
@@ -208,8 +208,8 @@
         },
         "special_operator_table.json": {
           "paired": 44,
-          "templates": 2,
           "progress_candidates": 32,
+          "templates": 2,
           "outside_flat": 1
         },
         "stage_table.json": {
@@ -219,8 +219,8 @@
         },
         "story_review_meta_table.json": {
           "paired": 1272,
-          "outside_flat": 226,
-          "progress_candidates": 94
+          "progress_candidates": 94,
+          "outside_flat": 226
         },
         "story_review_table.json": {
           "paired": 4384,
@@ -274,9 +274,9 @@
       "sandbox": 4017,
       "topics": {
         "rogue_2": 2434,
-        "rogue_1": 1932,
-        "rogue_3": 2636,
         "rogue_5": 5204,
+        "rogue_3": 2636,
+        "rogue_1": 1932,
         "rogue_4": 2827,
         "sandbox_2": 1639,
         "sandbox_1": 2528
@@ -334,7 +334,7 @@
     },
     "upstream_repository": "ArknightsAssets/ArknightsGamedata",
     "upstream_commit": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
-    "builder_sha256": "c9c0855d00dd4e69b05054e83edca09ac0a3b70f8f4204647cbf3670adc7027e"
+    "builder_sha256": "bf9473ceaa2c1a42df2cc7b14d5c5bf1e0862a0c631d501b227891b44c2c193e"
   },
   "files": [
     {
