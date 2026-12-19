@@ -1,0 +1,370 @@
+{
+  "tool": "ArknightsLocalizationToolkit",
+  "source_locale": "en",
+  "interop_profile": "unity-v29-ark-1",
+  "page_catalog": {
+    "scopes": 31226,
+    "retained": 1139,
+    "supplement": "07413b2e7d3aced2f6077170601948121668854e",
+    "story": {
+      "exact_files": 2847,
+      "unpaired_beats": 318,
+      "lines": 416584,
+      "missing_flat": 60071,
+      "choices": 6890,
+      "groups": 1918,
+      "anchored_files": 648,
+      "recovered_files": 618,
+      "recovered_segments": 10863,
+      "missing_main": 9627,
+      "distinct_main_lines_absent_from_flat": 3461,
+      "collisions": 6105,
+      "resolved_by_chapter": 37971,
+      "position_candidates": 3597
+    },
+    "display_scan": {
+      "paired": 241478,
+      "templates": 14335,
+      "outside_flat": 13572,
+      "progress_candidates": 15341,
+      "shared_tables": 56,
+      "source_only_tables": 0,
+      "tables": {
+        "string_map": {
+          "paired": 2520,
+          "templates": 836,
+          "outside_flat": 470,
+          "progress_candidates": 137
+        },
+        "activity_table.json": {
+          "paired": 16743,
+          "progress_candidates": 5813,
+          "outside_flat": 654,
+          "templates": 375
+        },
+        "arkvent_table.json": {},
+        "audio_data.json": {
+          "paired": 92,
+          "outside_flat": 8
+        },
+        "battle_equip_table.json": {
+          "paired": 4967,
+          "templates": 486,
+          "outside_flat": 32
+        },
+        "building_data.json": {
+          "paired": 13454,
+          "templates": 4,
+          "outside_flat": 197,
+          "progress_candidates": 34
+        },
+        "campaign_table.json": {
+          "paired": 19,
+          "templates": 4,
+          "outside_flat": 3
+        },
+        "chapter_table.json": {
+          "paired": 4
+        },
+        "char_master_table.json": {},
+        "char_meta_table.json": {},
+        "char_patch_table.json": {
+          "paired": 36,
+          "templates": 1
+        },
+        "character_table.json": {
+          "paired": 10571,
+          "templates": 86,
+          "outside_flat": 100
+        },
+        "charm_table.json": {
+          "paired": 292
+        },
+        "charword_table.json": {
+          "paired": 37158,
+          "outside_flat": 2202,
+          "templates": 136
+        },
+        "checkin_table.json": {
+          "paired": 88
+        },
+        "climb_tower_table.json": {
+          "paired": 808,
+          "outside_flat": 12,
+          "progress_candidates": 89,
+          "templates": 1
+        },
+        "clue_data.json": {
+          "paired": 53,
+          "templates": 2
+        },
+        "crisis_table.json": {
+          "paired": 15,
+          "progress_candidates": 2
+        },
+        "crisis_v2_table.json": {
+          "paired": 5
+        },
+        "display_meta_table.json": {
+          "paired": 606,
+          "progress_candidates": 45,
+          "outside_flat": 32
+        },
+        "enemy_handbook_table.json": {
+          "paired": 6836,
+          "outside_flat": 106
+        },
+        "favor_table.json": {},
+        "gacha_table.json": {
+          "paired": 38,
+          "outside_flat": 8
+        },
+        "gamedata_const.json": {
+          "paired": 298,
+          "templates": 2,
+          "outside_flat": 12,
+          "progress_candidates": 1
+        },
+        "handbook_info_table.json": {
+          "paired": 8717,
+          "outside_flat": 2191,
+          "templates": 1,
+          "progress_candidates": 13
+        },
+        "handbook_table.json": {},
+        "handbook_team_table.json": {
+          "paired": 44,
+          "outside_flat": 3
+        },
+        "hotupdate_meta_table.json": {},
+        "init_text.json": {
+          "paired": 920,
+          "outside_flat": 460
+        },
+        "item_table.json": {
+          "paired": 5798,
+          "progress_candidates": 70,
+          "outside_flat": 23
+        },
+        "main_text.json": {
+          "paired": 10578,
+          "outside_flat": 3344,
+          "templates": 128,
+          "progress_candidates": 198
+        },
+        "medal_table.json": {
+          "paired": 4599,
+          "outside_flat": 122
+        },
+        "meta_ui_table.json": {
+          "paired": 8
+        },
+        "mission_table.json": {
+          "paired": 1080,
+          "progress_candidates": 1080,
+          "outside_flat": 6
+        },
+        "open_server_table.json": {
+          "paired": 193,
+          "outside_flat": 3,
+          "progress_candidates": 136
+        },
+        "player_avatar_table.json": {},
+        "range_table.json": {},
+        "replicate_table.json": {},
+        "retro_table.json": {
+          "paired": 4961,
+          "outside_flat": 293,
+          "progress_candidates": 41,
+          "templates": 1
+        },
+        "roguelike_table.json": {},
+        "roguelike_topic_table.json": {
+          "paired": 56164,
+          "outside_flat": 1106,
+          "templates": 2602,
+          "progress_candidates": 2035
+        },
+        "sandbox_perm_table.json": {
+          "paired": 5731,
+          "outside_flat": 272,
+          "templates": 17,
+          "progress_candidates": 645
+        },
+        "sandbox_table.json": {},
+        "shop_client_table.json": {
+          "paired": 824,
+          "outside_flat": 47,
+          "progress_candidates": 6
+        },
+        "skill_table.json": {
+          "paired": 21310,
+          "templates": 9651,
+          "outside_flat": 304
+        },
+        "skin_table.json": {
+          "paired": 6229,
+          "outside_flat": 100
+        },
+        "special_operator_table.json": {
+          "paired": 44,
+          "outside_flat": 1,
+          "progress_candidates": 32,
+          "templates": 2
+        },
+        "stage_table.json": {
+          "paired": 10685,
+          "outside_flat": 650,
+          "progress_candidates": 5
+        },
+        "story_review_meta_table.json": {
+          "paired": 1272,
+          "outside_flat": 226,
+          "progress_candidates": 94
+        },
+        "story_review_table.json": {
+          "paired": 4384,
+          "progress_candidates": 3909,
+          "outside_flat": 79
+        },
+        "story_table.json": {},
+        "tech_buff_table.json": {},
+        "tip_table.json": {
+          "paired": 16,
+          "outside_flat": 3
+        },
+        "token_table.json": {
+          "paired": 4
+        },
+        "uniequip_data.json": {},
+        "uniequip_table.json": {
+          "paired": 2810,
+          "outside_flat": 498,
+          "progress_candidates": 942
+        },
+        "zone_table.json": {
+          "paired": 504,
+          "progress_candidates": 14,
+          "outside_flat": 5
+        }
+      }
+    },
+    "events": {
+      "loading_paired": 81,
+      "loading_unpaired": 0,
+      "world_tips": 8,
+      "brief_paired": 1982,
+      "stage_paired": 3451,
+      "activity_stages": 2345,
+      "activity_paired": 293,
+      "event.activity_fields": 10863,
+      "event_number_conflicts": 346,
+      "event.crisis_fields": 7,
+      "images": {
+        "stage_ribbon": true,
+        "crisis_captions": 3,
+        "missing": []
+      }
+    },
+    "gameplay": {
+      "loading_tips": 143,
+      "different_values": 865,
+      "topic_variants": 234,
+      "rogue": 12097,
+      "sandbox": 4017,
+      "topics": {
+        "rogue_4": 2827,
+        "rogue_3": 2636,
+        "rogue_5": 5204,
+        "rogue_2": 2434,
+        "rogue_1": 1932,
+        "sandbox_2": 1639,
+        "sandbox_1": 2528
+      },
+      "archives": 385,
+      "tactics": 41
+    },
+    "rogue_art": {
+      "bundles": 28,
+      "loaded": 28,
+      "missing": [],
+      "topics": {
+        "common": {
+          "archive": 0,
+          "mode": 30
+        },
+        "1": {
+          "archive": 23,
+          "mode": 72
+        },
+        "2": {
+          "archive": 31,
+          "mode": 95
+        },
+        "3": {
+          "archive": 35,
+          "mode": 130
+        },
+        "4": {
+          "archive": 47,
+          "mode": 137
+        },
+        "5": {
+          "archive": 55,
+          "mode": 156
+        },
+        "6": {
+          "archive": 13,
+          "mode": 47
+        }
+      },
+      "sprites": 871
+    },
+    "mode_images": 177,
+    "home_buttons": 230,
+    "id_scopes": 13948,
+    "pairs": 207816,
+    "ambiguous": 9812
+  },
+  "wordlibrary_build": {
+    "source_locale": "en",
+    "resource_versions": {
+      "en": "26-12-16-05-34-31_3914a8",
+      "cn": "26-12-16-16-43-14-34448931"
+    },
+    "upstream_repository": "ArknightsAssets/ArknightsGamedata",
+    "upstream_commit": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
+    "builder_sha256": "518e22caabc02e13afe48aa09812a62a6acd67c23c53b66820cf98bf9675feee"
+  },
+  "files": [
+    {
+      "path": "BepInEx/Translation/zh/Text/10_i18n.txt",
+      "bytes": 206020,
+      "sha256": "d41f9d4b9e1bdb1ceccb9db219c9ef4aab651b622bd01ebf48571537255f4967"
+    },
+    {
+      "path": "BepInEx/Translation/zh/Text/15_format_regex.txt",
+      "bytes": 21235,
+      "sha256": "d15d0cc80a9803521bb670f83477872370282d91de2f4319362f00b7b166e6a7"
+    },
+    {
+      "path": "BepInEx/Translation/zh/Text/20_tables.txt",
+      "bytes": 27686240,
+      "sha256": "6266759b67cff242e3cdf99f502155b3465d28eb2256efbd4c6de2aac63bf48f"
+    },
+    {
+      "path": "BepInEx/Translation/zh/Text/30_story.txt",
+      "bytes": 50222190,
+      "sha256": "31e2ba039d4b35e3a4fbba9c57c22099b1780e1bb33c0001a9b38b7df645f0e4"
+    },
+    {
+      "path": "BepInEx/ArkLocalizer/pages.json.gz",
+      "bytes": 42967683,
+      "sha256": "cabdf4d62423d0172c0e46d4b2c23e9ab9378f50894ebf5e1f4dafc21ac37999"
+    }
+  ],
+  "wordlibrary": {
+    "schema": 3,
+    "version": "3.0.0"
+  }
+}

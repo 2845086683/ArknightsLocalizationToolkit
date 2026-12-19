@@ -21,22 +21,26 @@ on:
       - '.github/workflows/update-wordlibraries.yml'
       - 'arklocalizer/**'
       - 'tests/test_auto_update.py'
+      - 'tests/test_page_catalog.py'
+      - 'tests/test_event_text.py'
+      - 'tests/test_mode_text.py'
 
 permissions:
   contents: read
 
 jobs:
   update:
-    name: Update ${{ matrix.locale }} wordlibrary
+    name: Update ${{ matrix.locale }} ${{ matrix.generation }} wordlibrary
     if: github.repository == '2845086683/ArknightsLocalizationToolkit' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        generation: [v3]
         locale: ${{ fromJSON(inputs.locale == 'en' && '["en"]' || inputs.locale == 'jp' && '["jp"]' || '["en","jp"]') }}
     concurrency:
-      group: update-wordlibrary-${{ matrix.locale }}
+      group: update-wordlibrary-${{ matrix.generation }}-${{ matrix.locale }}
       cancel-in-progress: false
     permissions:
       contents: write
@@ -44,6 +48,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       LOCALE: ${{ matrix.locale }}
+      GENERATION: ${{ matrix.generation }}
     steps:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +64,11 @@ jobs:
           python-version: '3.12'
 
       - name: Test update safeguards
-        run: python -m unittest discover -s tests -p test_auto_update.py -v
+        run: |
+          python -m unittest discover -s tests -p test_auto_update.py -v
+          python -m unittest discover -s tests -p test_page_catalog.py -v
+          python -m unittest discover -s tests -p test_event_text.py -v
+          python -m unittest discover -s tests -p test_mode_text.py -v
 
       - name: Check server and CN versions
         id: upstream
@@ -70,7 +79,7 @@ jobs:
         run: |
           args=()
           if [[ "$FORCE" == "true" ]]; then args+=(--force); fi
-          python -m arklocalizer.auto_update check --locale "$LOCALE" "${args[@]}"
+          python -m arklocalizer.auto_update check --generation "$GENERATION" --locale "$LOCALE" "${args[@]}"
 
       - name: Check out pinned game data
         if: steps.upstream.outputs.changed == 'true'
@@ -89,10 +98,14 @@ jobs:
             cn/gamedata/excel
             cn/gamedata/story
 
+      - name: Install UI atlas reader
+        if: steps.upstream.outputs.changed == 'true' && matrix.generation == 'v3'
+        run: python -m pip install "UnityPy~=1.25" "pycryptodome~=3.22"
+
       - name: Build and validate server wordlibrary
         id: build
         if: steps.upstream.outputs.changed == 'true'
-        run: python -m arklocalizer.auto_update build --locale "$LOCALE"
+        run: python -m arklocalizer.auto_update build --generation "$GENERATION" --locale "$LOCALE"
 
       - name: Commit validated wordlibraries to main
         if: steps.upstream.outputs.changed == 'true'
@@ -102,10 +115,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          runtime="runtime/${LOCALE}-zh-offline-final"
-          state=".github/wordlibrary-state/${LOCALE}.json"
+          runtime="wordlibraries/v3/${LOCALE}"
+          state=".github/wordlibrary-state/v3/${LOCALE}.json"
+          git add -- "$runtime/BepInEx/ArkLocalizer/pages.json.gz"
           git add -- "$state" "$runtime/ARKLOCALIZER_MANIFEST.json" \
-            "$runtime"/BepInEx/Translation/zh/Text/*.txt
+            "$runtime"/BepInEx/Translation/zh/Text/{10_i18n,15_format_regex,20_tables,30_story}.txt
           if git diff --cached --quiet; then
             echo 'Rebuild produced no changes.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -113,11 +127,11 @@ jobs:
           base="$(git rev-parse HEAD)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "chore(wordlibrary): ${LOCALE^^} ${SERVER_VERSION} (${UPSTREAM_SHA:0:12})"
+          git commit -m "chore(wordlibrary-$GENERATION): ${LOCALE^^} ${SERVER_VERSION} (${UPSTREAM_SHA:0:12})"
           # The other server may publish first. Rebase only when this server's
           # inputs and builder have not changed; never force-push main.
-          for attempt in 1 2 3; do
-            git fetch origin main
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main:refs/remotes/origin/main
             if ! git diff --quiet "$base" origin/main -- \
               arklocalizer .github/workflows/update-wordlibraries.yml "$runtime" "$state"; then
               echo 'Builder or this server changed during the build; rerun this workflow.' >&2
@@ -136,11 +150,11 @@ jobs:
         if: always() && steps.upstream.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wordlibrary-reports-${{ matrix.locale }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: wordlibrary-reports-${{ matrix.generation }}-${{ matrix.locale }}-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 14
           if-no-files-found: warn
           path: |
-            work/wordlibrary-update/${{ matrix.locale }}/build-plan.json
-            work/wordlibrary-update/${{ matrix.locale }}/*/pack-report.json
-            work/wordlibrary-update/${{ matrix.locale }}/*/*validation.json
-            work/wordlibrary-update/${{ matrix.locale }}/*/reports/
+            work/wordlibrary-update/${{ matrix.generation }}/${{ matrix.locale }}/build-plan.json
+            work/wordlibrary-update/${{ matrix.generation }}/${{ matrix.locale }}/*/*report.json
+            work/wordlibrary-update/${{ matrix.generation }}/${{ matrix.locale }}/*/*validation.json
+            work/wordlibrary-update/${{ matrix.generation }}/${{ matrix.locale }}/*/reports/

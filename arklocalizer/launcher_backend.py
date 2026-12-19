@@ -205,16 +205,15 @@ def setup_commands(project: Path, config: LauncherConfig) -> list[tuple[str, lis
     if proxy:
         pip += ["--proxy", proxy]
     commands.append(("安装/更新 Python 依赖", pip))
-    prepare = [str(python), "-m", "arklocalizer.cli", "prepare-components"]
-    update = [str(python), "-m", "arklocalizer.cli", "update-data"]
+    prepare = [str(python), "-m", "arklocalizer.cli", "prepare-components", "--direct"]
+    update = [str(python), "-m", "arklocalizer.cli", "update-data", "--words-only"]
     if proxy:
         prepare += ["--proxy", proxy]
         update += ["--proxy", proxy]
     commands.extend(
         (
             ("下载并校验固定版本运行组件", prepare),
-            ("初始化/更新公开数据与 Schema", update),
-            ("检查构建环境", [str(python), "-m", "arklocalizer.cli", "doctor"]),
+            ("初始化或更新公开游戏资源", update),
         )
     )
     return commands
@@ -226,58 +225,50 @@ def rebuild_commands(
     *,
     include_repository_update: bool,
 ) -> tuple[Path, list[tuple[str, list[str]]]]:
-    _, game_dir = configured_game(config)
     python = python_executable(project)
     if not python.is_file():
         raise FileNotFoundError("构建环境不存在，请先点击“初始化构建环境”")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     build_root = project / "work" / "builds" / f"{config.locale}-{stamp}"
-    tables = build_root / "client-tables"
-    story = build_root / "client-story"
     pack = build_root / "pack"
+    from .page_catalog import PAGE_PATH
+    previous = []
+    try:
+        pages = runtime_for(project, config) / PAGE_PATH
+        if pages.is_file():
+            previous = ["--previous-pages", str(pages)]
+    except FileNotFoundError:
+        pass  # First build on this machine.
     from .libraries import library_root
     runtime = library_root(project) / f"{config.locale}-{stamp}"
     report = build_root / "pack-validation.json"
     font = project / "cache" / "fonts" / DEFAULT_TMP_FONT
 
     proxy = normalize_proxy(config.proxy)
-    prepare = cli_command(project, "prepare-components")
+    prepare = cli_command(project, "prepare-components", "--direct")
     if proxy:
         prepare += ["--proxy", proxy]
     commands: list[tuple[str, list[str]]] = [("校验固定版本运行组件", prepare)]
     required_repositories = (
         project / "cache" / "ArknightsGamedataMulti" / ".git",
-        project / "vendor" / "ArknightsFlatbuffers" / ".git",
-        project / "vendor" / "Ark-Unpacker" / ".git",
     )
     if include_repository_update or not all(path.is_dir() for path in required_repositories):
-        update = cli_command(project, "update-data")
+        update = cli_command(project, "update-data", "--words-only")
         if proxy:
             update += ["--proxy", proxy]
-        commands.append(("更新多服词表、Schema 与解析参考", update))
+        commands.append(("更新多服公开游戏资源", update))
     commands.extend(
         (
             (
-                "扫描并提取客户端数据表",
-                cli_command(project, "extract-client", "--game-dir", str(game_dir), "--scope", "tables", "--output", str(tables)),
-            ),
-            (
-                "扫描并提取客户端剧情",
-                cli_command(project, "extract-client", "--game-dir", str(game_dir), "--scope", "story", "--output", str(story)),
-            ),
-            (
-                "生成冲突过滤后的中文词表",
+                "根据公开仓库生成通用词典和页面词库",
                 cli_command(
                     project,
                     "build-pack",
                     "--locale",
                     config.locale,
-                    "--local-source-root",
-                    str(tables / "decoded" / "dyn"),
-                    "--local-story-root",
-                    str(story / "decoded" / "dyn"),
                     "--output",
                     str(pack),
+                    *previous,
                 ),
             ),
             ("严格校验词表", cli_command(project, "validate-pack", "--pack", str(pack), "--report", str(report))),
@@ -318,6 +309,8 @@ def record_runtime(project: Path, config: LauncherConfig, runtime: Path) -> None
 
 def launch_game(config: LauncherConfig) -> subprocess.Popen[bytes]:
     executable, game_dir = configured_game(config)
+    from .interop import refresh_input
+    refresh_input(game_dir)
     flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     return subprocess.Popen([str(executable)], cwd=game_dir, creationflags=flags)
 

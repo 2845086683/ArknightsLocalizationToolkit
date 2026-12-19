@@ -42,11 +42,14 @@ def show_startup_error(report: Path | None) -> None:
 def startup_check() -> dict[str, object]:
     from .launcher import LAUNCHER_BUILD, LauncherApp
     from .runtime import BEPINEX_CONFIG_TEMPLATE
+    from .interop import unity_libraries
 
     app = LauncherApp(startup_check=True)
     try:
-        app._update_dialog()
-        app.update_window.withdraw()
+        for section in app.pages:
+            app._show(section)
+            app.update_idletasks()
+        app._show("home")
         # Construct the real widgets and exercise Tcl/Tk/ttk, not just import
         # tkinter or check whether init.tcl exists in the archive.
         app.update_idletasks()
@@ -56,12 +59,15 @@ def startup_check() -> dict[str, object]:
         return {
             "ok": True,
             "build": LAUNCHER_BUILD,
+            "unity_library_bytes": len(unity_libraries()),
             "frozen": bool(getattr(sys, "frozen", False)),
             "tcl": str(app.tk.call("info", "patchlevel")),
             "tk": str(app.tk.call("package", "require", "Tk")),
             "tcl_library": str(app.tk.call("info", "library")),
             "tk_library": str(app.tk.getvar("tk_library")),
             "widgets": len(app.winfo_children()),
+            "dpi": app._dpi(),
+            "sections": list(app.pages),
         }
     finally:
         app.destroy()

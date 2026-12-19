@@ -40,6 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Download pinned runtime components and prepare the bundled CN font",
     )
     prepare.add_argument("--proxy", help="Optional HTTP(S) proxy, for example http://127.0.0.1:12343")
+    prepare.add_argument("--direct", action="store_true", help="Only fetch components for the direct UI loader")
     prepare.add_argument(
         "--components",
         type=_path,
@@ -60,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Clone or fast-forward public game-data, schema, unpacker, and XUnity repositories",
     )
     update_data.add_argument("--proxy", help="Optional HTTP(S) proxy")
+    update_data.add_argument("--words-only", action="store_true", help="Update only the online game-data repository")
 
     extract = subcommands.add_parser("extract-client", help="Extract and decode local PC-client TextAssets")
     extract.add_argument("--game-dir", type=_path, required=True)
@@ -84,6 +86,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=PROJECT_ROOT / "cache" / "ArknightsGamedataMulti",
     )
     build.add_argument("--output", type=_path, required=True)
+    build.add_argument("--previous-pages", type=_path,
+                       help="Use a previous page catalog for expired events and other missing entries")
     build.add_argument(
         "--local-source-root",
         type=_path,
@@ -150,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
             args.components,
             args.fonts,
             proxy=args.proxy,
+            direct=args.direct,
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
@@ -159,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "update-data":
-        report = update_public_repositories(PROJECT_ROOT, proxy=args.proxy or "")
+        report = update_public_repositories(PROJECT_ROOT, proxy=args.proxy or "", words_only=args.words_only)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "extract-client":
@@ -178,6 +183,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0 if not summary["extract_errors"] else 2
     if args.command == "build-pack":
+        from .page_catalog import PAGE_PATH, build_catalog
+        page_path = args.output / Path(PAGE_PATH).relative_to("BepInEx")
+        previous = args.previous_pages or page_path
+        if args.previous_pages is not None and not previous.is_file():
+            raise FileNotFoundError(f"找不到指定的历史页面词库：{previous}")
+        has_pages = (args.data_root / args.locale / "gamedata/excel/main_text.json").is_file()
+        if not has_pages and previous.is_file():
+            raise ValueError("新数据缺少 main_text.json，保留原词库")
         report = build_translation_pack(
             args.data_root,
             args.output,
@@ -188,6 +201,10 @@ def main(argv: list[str] | None = None) -> int:
             local_story_root=args.local_story_root,
             allow_fuzzy_story=args.allow_fuzzy_story,
         )
+        if has_pages:
+            report["pages"] = build_catalog(args.data_root, args.locale, page_path,
+                                             cache=args.output / "reports/supplements",
+                                             previous=previous)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "stage-runtime":

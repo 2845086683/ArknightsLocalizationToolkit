@@ -1,4 +1,4 @@
-"""Dependency-free, public-data-only wordlibrary builds for GitHub Actions.
+"""Public-data-only wordlibrary builds for GitHub Actions.
 
 Run with ``python -m arklocalizer.auto_update check`` or ``build``. No game
 client, Unity tools, executable downloads, or translation service is needed.
@@ -18,8 +18,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from .libraries import MANIFEST, official_relative, read_manifest, translation_entries
+from . import WORDLIBRARY_VERSION
+from .libraries import (MANIFEST, PACK_FILES, official_relative, read_manifest, translation_entries,
+                        v3_marker, v3_relative, validate_feed, word_entries)
 from .mapping import build_translation_pack
+from .page_catalog import PAGE_PATH, build_catalog
 from .util import read_json, sha256_file, write_json
 from .xunity import decode_translation_line, validate_translation_pack, write_translation_file
 
@@ -28,7 +31,6 @@ UPSTREAM_REF = "master"
 LOCALES = ("en", "jp")
 STATE = Path(".github/wordlibrary-state")
 TEXT = Path("Translation/zh/Text")
-PACK_FILES = ("10_i18n.txt", "15_format_regex.txt", "20_tables.txt", "30_story.txt")
 MAX_DROP = 0.10
 
 
@@ -54,12 +56,14 @@ def github_json(endpoint: str) -> dict:
 def builder_digest(project: Path) -> str:
     digest = hashlib.sha256()
     paths = sorted((project / "arklocalizer").glob("*.py"))
+    paths.extend((project / "arklocalizer").glob("home_buttons.json"))
+    paths.extend((project / "arklocalizer").glob("event_reward.png"))
     paths.append(project / ".github/workflows/update-wordlibraries.yml")
     for path in paths:
         digest.update(path.relative_to(project).as_posix().encode())
         digest.update(b"\0")
         # Match Windows and Linux checkouts regardless of core.autocrlf.
-        digest.update(path.read_text(encoding="utf-8").encode())
+        digest.update(path.read_bytes() if path.suffix == ".png" else path.read_text(encoding="utf-8").encode())
         digest.update(b"\0")
     return digest.hexdigest()
 
@@ -91,10 +95,20 @@ def summary(message: str) -> None:
             stream.write(message + "\n\n")
 
 
-def check(project: Path, work: Path, locale: str, *, force: bool = False) -> dict:
-    plan = {"schema": 1, "locale": locale, "upstream": upstream_snapshot(locale),
+def state_path(project: Path, locale: str, generation: str) -> Path:
+    return project / STATE / ("v3" if generation == "v3" else "") / f"{locale}.json"
+
+
+def check(project: Path, work: Path, locale: str, *, force: bool = False, generation: str = "v2") -> dict:
+    if generation == "v2" and WORDLIBRARY_VERSION != "preview":
+        summary("Legacy wordlibrary maintenance ended. No v2 updates will be published.")
+        if path := os.environ.get("GITHUB_OUTPUT"):
+            with open(path, "a", encoding="utf-8") as stream:
+                stream.write("changed=false\n")
+        return {}
+    plan = {"schema": {"v2": 1, "v3": 3}[generation], "locale": locale, "upstream": upstream_snapshot(locale),
             "builder_sha256": builder_digest(project)}
-    state = project / STATE / f"{locale}.json"
+    state = state_path(project, locale, generation)
     previous = read_json(state) if state.exists() else {}
     changed = force or needs_build(previous, plan)
     write_json(work / "build-plan.json", plan)
@@ -170,15 +184,22 @@ def retain_runtime_formats(pack: Path, runtime: Path, locale: str) -> int:
     return len(retained)
 
 
-def prepare_locale(project: Path, data: Path, work: Path, locale: str) -> tuple[Path, dict]:
-    runtime = project / official_relative(locale)
+def prepare_locale(project: Path, data: Path, work: Path, locale: str, revision: str = "",
+                   *, generation: str = "v2") -> tuple[Path, dict]:
+    v3 = generation == "v3"
+    runtime = project / (v3_relative(locale) if v3 else official_relative(locale))
     manifest = read_manifest(runtime)
+    if v3:
+        validate_feed(manifest, locale)
+        manifest["wordlibrary"] = v3_marker()
+    elif WORDLIBRARY_VERSION != "preview" or manifest.get("interop_profile") or manifest.get("wordlibrary"):
+        raise ValueError("Cannot publish legacy translations to this runtime")
     if manifest["source_locale"] != locale:
         raise ValueError(f"Wrong locale in manifest: {runtime}")
     expected = {f"BepInEx/{TEXT.as_posix()}/{name}" for name in PACK_FILES}
     if {item["path"] for item in translation_entries(manifest)} != expected:
         raise ValueError(f"{locale}: unexpected manifest translation file set")
-    for entry in translation_entries(manifest):
+    for entry in word_entries(manifest):
         path = runtime / entry["path"]
         if path.stat().st_size != entry["bytes"] or sha256_file(path) != entry["sha256"]:
             raise ValueError(f"Baseline manifest hash mismatch: {path}")
@@ -205,14 +226,31 @@ def prepare_locale(project: Path, data: Path, work: Path, locale: str) -> tuple[
         for entry in translation_entries(manifest):
             updated = by_name[Path(entry["path"]).name]
             entry.update(bytes=updated["bytes"], sha256=updated["sha256"])
+        if v3 and (data / locale / "gamedata/excel/main_text.json").is_file():
+            pages = prepared / PAGE_PATH
+            stats = build_catalog(data, locale, pages, cache=work / "supplements",
+                                  previous=runtime / PAGE_PATH, revision=revision)
+            write_json(work / locale / "pages-report.json", stats)
+            manifest["files"] = [f for f in manifest["files"] if f["path"] != PAGE_PATH]
+            manifest["files"].append(dict(path=PAGE_PATH, bytes=pages.stat().st_size, sha256=sha256_file(pages)))
+            old_stats = manifest["page_catalog"]
+            for key in ("id_scopes", "pairs", "mode_images", "home_buttons"):
+                if stats.get(key, 0) < old_stats.get(key, 0) * (1 - MAX_DROP):
+                    raise ValueError(f"{locale}: page catalog dropped more than 10% in {key}")
+            manifest["page_catalog"] = stats
+            validate_feed(manifest, locale)
+        elif any(e["path"] == PAGE_PATH for e in manifest["files"]):
+            raise ValueError("Missing main_text.json for existing page catalog")
         write_json(prepared / MANIFEST, manifest)
     summary(f"{locale.upper()}: {previous['mappings']:,} → {validation['mappings']:,} mappings; "
             f"{report['collision_sources']:,} ambiguous sources excluded; validation passed.")
     return prepared, validation
 
 
-def build(project: Path, data: Path, work: Path, locale: str) -> None:
+def build(project: Path, data: Path, work: Path, locale: str, *, generation: str = "v2") -> None:
     plan = read_json(work / "build-plan.json")
+    if plan["schema"] != {"v2": 1, "v3": 3}[generation]:
+        raise ValueError("Build plan generation mismatch")
     if plan["locale"] != locale:
         raise ValueError("Build plan locale mismatch")
     if plan["builder_sha256"] != builder_digest(project):
@@ -220,7 +258,7 @@ def build(project: Path, data: Path, work: Path, locale: str) -> None:
     validate_inputs(data, plan)
     versions = {region: read_json(data / region / "hot_update_list.json")["versionId"]
                 for region in (locale, "cn")}
-    source, _ = prepare_locale(project, data, work, locale)
+    source, _ = prepare_locale(project, data, work, locale, plan["upstream"]["commit"], generation=generation)
     manifest = read_json(source / MANIFEST)
     manifest["wordlibrary_build"] = {
         "source_locale": locale, "resource_versions": versions,
@@ -228,13 +266,16 @@ def build(project: Path, data: Path, work: Path, locale: str) -> None:
         "builder_sha256": plan["builder_sha256"],
     }
     write_json(source / MANIFEST, manifest)
-    runtime = project / official_relative(locale)
+    runtime = project / (v3_relative(locale) if generation == "v3" else official_relative(locale))
     for name in PACK_FILES:
         relative = Path("BepInEx") / TEXT / name
         shutil.copyfile(source / relative, runtime / relative)
+    if any(e["path"] == PAGE_PATH for e in manifest["files"]):
+        (runtime / PAGE_PATH).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / PAGE_PATH, runtime / PAGE_PATH)
     shutil.copyfile(source / MANIFEST, runtime / MANIFEST)
     # No timestamps/absolute paths: repeated builds of identical inputs are stable.
-    write_json(project / STATE / f"{locale}.json", dict(plan, resource_versions=versions))
+    write_json(state_path(project, locale, generation), dict(plan, resource_versions=versions))
     if path := os.environ.get("GITHUB_OUTPUT"):
         with open(path, "a", encoding="utf-8") as stream:
             stream.write(f"server_version={versions[locale]}\n")
@@ -246,18 +287,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "build"))
     parser.add_argument("--locale", choices=LOCALES, required=True)
+    parser.add_argument("--generation", choices=("v2", "v3"), default="v3")
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--work", type=Path)
     parser.add_argument("--data-root", type=Path, default=Path("cache/ArknightsGamedataMulti"))
     parser.add_argument("--force", action="store_true", help="Rebuild unchanged data; validation still applies")
     args = parser.parse_args()
     project = args.project.resolve()
-    work = (args.work or Path(f"work/wordlibrary-update/{args.locale}")).resolve()
+    work = (args.work or Path(f"work/wordlibrary-update/{args.generation}/{args.locale}")).resolve()
     work.mkdir(parents=True, exist_ok=True)
     if args.command == "check":
-        check(project, work, args.locale, force=args.force)
+        check(project, work, args.locale, force=args.force, generation=args.generation)
     else:
-        build(project, args.data_root.resolve(), work, args.locale)
+        build(project, args.data_root.resolve(), work, args.locale, generation=args.generation)
 
 
 if __name__ == "__main__":

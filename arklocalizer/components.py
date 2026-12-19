@@ -22,8 +22,8 @@ FONT_BUNDLE_SHA256 = "b1962c66f900e0a908ae85b98b9b138b783d7da222b90bbf05cff2d14c
 
 COMPONENT_URLS = {
     BEPINEX_ARCHIVE: (
-        "https://github.com/BepInEx/BepInEx/releases/download/"
-        "v6.0.0-pre.2/BepInEx-Unity.IL2CPP-win-x64-6.0.0-pre.2.zip"
+        "https://builds.bepinex.dev/projects/bepinex_be/793/"
+        "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip"
     ),
     XUNITY_ARCHIVE: (
         "https://github.com/bbepis/XUnity.AutoTranslator/releases/download/"
@@ -115,8 +115,11 @@ def prepare_official_components(
     font_root: Path,
     *,
     proxy: str | None = None,
+    direct: bool = False,
 ) -> dict[str, Any]:
     expected = dict(COMPONENT_HASHES)
+    if direct:
+        expected.pop(XUNITY_ARCHIVE)
     downloads = []
     for name, expected_hash in expected.items():
         destination = components_root / name

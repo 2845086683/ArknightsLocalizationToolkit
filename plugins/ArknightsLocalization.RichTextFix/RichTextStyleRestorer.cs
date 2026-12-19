@@ -11,7 +11,8 @@ namespace ArknightsLocalization.RichTextFix;
 internal static class RichTextStyleRestorer
 {
     private static readonly Regex Tag = new(
-        @"(?<break><br\s*/?>)|<(?<close>/)?(?<name>alpha|align|b|br|color|cspace|font|i|indent|line-height|line-indent|link|lowercase|mark|material|margin|mspace|nobr|noparse|page|pos|rotate|s|size|smallcaps|space|sprite|style|sub|sup|u|uppercase|voffset|width)(?<args>(?:=[^>]*|\s+[^>]*?)?)>|<(?<hex>#[0-9a-f]{6}(?:[0-9a-f]{2})?)>|(?<custom><[@$][^>]*>|</>)",
+        // Require an attribute assignment after whitespace to preserve terms like <Mark of Hui and Ming>.
+        @"(?<break><br\s*/?>)|<(?<close>/)?(?<name>alpha|align|b|br|color|cspace|font|i|indent|line-height|line-indent|link|lowercase|mark|material|margin|mspace|nobr|noparse|page|pos|rotate|s|size|smallcaps|space|sprite|style|sub|sup|u|uppercase|voffset|width)(?<args>(?:=[^>]*|\s+[\w-]+\s*=[^>]*)?)>|<(?<hex>#[0-9a-f]{6}(?:[0-9a-f]{2})?)>|(?<custom><[@$][^>]*>|</>)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
     private static readonly Regex Number = new(@"[0-9０-９]+(?:[.．][0-9０-９]+)?[%％]?",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);

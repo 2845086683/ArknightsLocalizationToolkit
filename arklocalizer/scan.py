@@ -1,19 +1,18 @@
 from __future__ import annotations
 
 import configparser
-import csv
 import hashlib
-import io
 import json
-import os
-import subprocess
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from . import interop
+from .page_catalog import PAGE_PATH
 from .runtime import (
     AUTO_TRANSLATOR_CONFIG_PATH,
     BEPINEX_CONFIG_PATH,
     BEPINEX_CONFIG_TEMPLATE,
+    _running_game_processes as running_game_processes,
     inspect_orphaned_runtime,
 )
 from .util import sha256_file
@@ -42,7 +41,7 @@ def _managed_translation_files(manifest: dict[str, Any]) -> dict[str, str]:
     for item in manifest.get("files", []):
         relative = PurePosixPath(str(item.get("path", "")))
         parts = tuple(part.casefold() for part in relative.parts)
-        if (
+        if relative.as_posix() != PAGE_PATH and (
             relative.is_absolute()
             or ".." in relative.parts
             or len(parts) != len(root_parts) + 1
@@ -126,24 +125,6 @@ def compare_translation_pack(game_dir: Path, default_runtime: Path) -> dict[str,
     }
 
 
-def running_game_processes() -> list[dict[str, str]]:
-    if os.name != "nt":
-        return []
-    completed = subprocess.run(
-        ["tasklist.exe", "/FI", "IMAGENAME eq Arknights.exe", "/FO", "CSV", "/NH"],
-        check=False,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    return [
-        {"image": row[0], "pid": row[1]}
-        for row in csv.reader(io.StringIO(completed.stdout))
-        if len(row) >= 2 and row[0].casefold() == "arknights.exe"
-    ]
-
-
 def validate_game_executable(executable: Path) -> tuple[Path, Path]:
     executable = executable.expanduser().resolve()
     if not executable.is_file() or executable.name.casefold() != "arknights.exe":
@@ -211,11 +192,14 @@ def _compatible_auto_translator_config(path: Path, manifest: dict[str, Any]) -> 
     )
 
 
-def _compatible_bepinex_config(path: Path) -> bool:
+def _compatible_bepinex_config(path: Path, manifest: dict | None = None) -> bool:
     """Accept BepInEx's comment/order rewrite when all staged values remain intact."""
     try:
         expected = _parse_ini(BEPINEX_CONFIG_TEMPLATE.read_text(encoding="utf-8-sig"))
         actual = _parse_ini(path.read_text(encoding="utf-8-sig"))
+        if (manifest or {}).get("staging_manifest", {}).get("interop_profile") == interop.PROFILE:
+            expected.set("IL2CPP", "GlobalMetadataPath", interop.DEST)
+            expected.set("Logging", "UnityLogListening", "false")
     except (OSError, UnicodeError, configparser.Error, ValueError):
         return False
     return all(
@@ -257,7 +241,12 @@ def _installed_runtime(
         relative = PurePosixPath(str(item["path"]))
         tracked_paths.add(relative)
         destination = game_dir.joinpath(*relative.parts)
-        if not destination.is_file():
+        if relative.as_posix() == interop.DEST and item.get("source_sha256") and (
+            not (game_dir / interop.SOURCE).is_file()
+            or sha256_file(game_dir / interop.SOURCE) != item["source_sha256"]
+        ):
+            modified += 1
+        elif not destination.is_file():
             missing += 1
         elif sha256_file(destination) == item["sha256"]:
             verified += 1
@@ -266,7 +255,7 @@ def _installed_runtime(
             and _compatible_auto_translator_config(destination, manifest)
         ):
             runtime_modified += 1
-        elif relative == BEPINEX_CONFIG_PATH and _compatible_bepinex_config(destination):
+        elif relative == BEPINEX_CONFIG_PATH and _compatible_bepinex_config(destination, manifest):
             runtime_modified += 1
         else:
             modified += 1
@@ -299,7 +288,7 @@ def _installed_runtime(
             and _compatible_auto_translator_config(destination, manifest)
         ):
             runtime_modified += 1
-        elif relative == BEPINEX_CONFIG_PATH and _compatible_bepinex_config(destination):
+        elif relative == BEPINEX_CONFIG_PATH and _compatible_bepinex_config(destination, manifest):
             runtime_modified += 1
         elif tolerate_runtime_mutation:
             # BepInEx and XUnity rewrite their configuration files in several
@@ -327,7 +316,7 @@ def _installed_runtime(
 
 def scan_client(executable: Path, *, default_runtime: Path | None = None) -> dict[str, Any]:
     executable, game_dir = validate_game_executable(executable)
-    running_processes = running_game_processes()
+    running_processes = running_game_processes(game_dir)
     data = game_dir / "Arknights_Data"
     base = data / "StreamingAssets" / "AB" / "Windows" / "anon"
     hot = data / "PersistentData" / "Bundles" / "anon"

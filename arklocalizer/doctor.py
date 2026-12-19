@@ -13,7 +13,7 @@ from .components import (
     FONT_BUNDLE_SHA256,
 )
 from .extractor import effective_anon_bundles
-from .runtime import COMPONENT_HASHES, RICH_TEXT_FIX_PLUGIN
+from .runtime import COMPONENT_HASHES, DIRECT_PLUGIN
 from .util import PROJECT_ROOT, sha256_file
 
 
@@ -88,8 +88,8 @@ def doctor(
     checks.append(
         {
             "name": "rich_text_companion",
-            "ok": RICH_TEXT_FIX_PLUGIN.is_file(),
-            "detail": str(RICH_TEXT_FIX_PLUGIN),
+            "ok": DIRECT_PLUGIN.is_file(),
+            "detail": str(DIRECT_PLUGIN),
         }
     )
     for name, path, expected in (

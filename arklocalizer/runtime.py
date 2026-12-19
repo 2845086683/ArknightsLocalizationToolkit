@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 import os
@@ -11,20 +12,23 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from . import interop
 from .util import PROJECT_ROOT, is_within, sha256_file, write_json
 from .xunity import DEFAULT_TMP_FONT, offline_config
 
 
-BEPINEX_ARCHIVE = "BepInEx-Unity.IL2CPP-win-x64-6.0.0-pre.2.zip"
+BEPINEX_ARCHIVE = "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip"
 XUNITY_ARCHIVE = "XUnity.AutoTranslator-BepInEx-IL2CPP-5.6.1.zip"
 RICH_TEXT_FIX_PLUGIN = PROJECT_ROOT / "tools" / "runtime" / "ArknightsLocalization.RichTextFix.dll"
+# The frozen v2 data uses a different companion from the direct loader.
+DIRECT_PLUGIN = RICH_TEXT_FIX_PLUGIN.parent / "direct" / RICH_TEXT_FIX_PLUGIN.name
 RICH_TEXT_FIX_DESTINATION = PurePosixPath(
     "BepInEx/plugins/ArknightsLocalization/ArknightsLocalization.RichTextFix.dll"
 )
 BEPINEX_CONFIG_TEMPLATE = PROJECT_ROOT / "tools" / "runtime" / "BepInEx.cfg"
 BEPINEX_CONFIG_PATH = PurePosixPath("BepInEx/config/BepInEx.cfg")
 COMPONENT_HASHES = {
-    BEPINEX_ARCHIVE: "616ec7eb06cf11b2a0000e8fcef04d1b12bb58e84a2e0bdac9523234fc193ceb",
+    BEPINEX_ARCHIVE: "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4",
     XUNITY_ARCHIVE: "9d6b26e9d4957459bdb64b6d4852edb39cd5e8d31c28e0a157cefd6510ada811",
 }
 
@@ -275,7 +279,7 @@ def stage_runtime(
     source_locale: str,
     *,
     font_bundle: Path | None = None,
-    rich_text_plugin: Path = RICH_TEXT_FIX_PLUGIN,
+    rich_text_plugin: Path = DIRECT_PLUGIN,
 ) -> dict[str, Any]:
     # Never silently build a runtime that goes back to regional game fonts.
     if font_bundle is None:
@@ -295,18 +299,11 @@ def stage_runtime(
     output_root.mkdir(parents=True, exist_ok=True)
 
     bepinex = components_root / BEPINEX_ARCHIVE
-    xunity = components_root / XUNITY_ARCHIVE
-    for archive in (bepinex, xunity):
-        if not archive.is_file():
-            raise FileNotFoundError(archive)
-        _validate_archive(archive)
+    if not bepinex.is_file():
+        raise FileNotFoundError(bepinex)
+    _validate_archive(bepinex)
 
     _extract_zip(bepinex, output_root)
-    _extract_zip(
-        xunity,
-        output_root,
-        skip_prefixes=("BepInEx/plugins/XUnity.AutoTranslator/Translators/",),
-    )
 
     if not rich_text_plugin.is_file():
         raise FileNotFoundError(
@@ -321,7 +318,12 @@ def stage_runtime(
         raise FileNotFoundError(f"BepInEx config template not found: {BEPINEX_CONFIG_TEMPLATE}")
     bepinex_config = output_root.joinpath(*BEPINEX_CONFIG_PATH.parts)
     bepinex_config.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(BEPINEX_CONFIG_TEMPLATE, bepinex_config)
+    template = BEPINEX_CONFIG_TEMPLATE.read_text(encoding="utf-8-sig").replace(
+        "UnityLogListening = true", "UnityLogListening = false")
+    if template.count("[IL2CPP]") != 1:
+        raise ValueError("BepInEx 配置缺少 IL2CPP 区段")
+    bepinex_config.write_text(template.replace("[IL2CPP]", f"[IL2CPP]\nGlobalMetadataPath = {interop.DEST}"),
+                              encoding="utf-8", newline="\n")
 
     source_text = pack_root / "Translation" / "zh" / "Text"
     if not source_text.is_dir():
@@ -330,6 +332,20 @@ def stage_runtime(
     destination_text.mkdir(parents=True, exist_ok=True)
     for source in source_text.glob("*.txt"):
         shutil.copy2(source, destination_text / source.name)
+    from .page_catalog import PAGE_PATH, validate_catalog
+    (output_root / PAGE_PATH).parent.mkdir(parents=True, exist_ok=True)
+    (output_root / PAGE_PATH).with_name("locale").write_text(source_locale, encoding="ascii")
+    pages = pack_root / Path(PAGE_PATH).relative_to("BepInEx")
+    page_stats = {}
+    if pages.is_file():
+        catalog = validate_catalog(pages, source_locale)
+        rules = catalog["rules"]
+        page_stats = {"scopes": len(rules), "id_scopes": sum(k.startswith("id:") for k in rules)}
+        if catalog.get("events"):
+            page_stats["events"] = catalog["events"]
+        if catalog.get("gameplay"):
+            page_stats["gameplay"] = catalog["gameplay"]
+        shutil.copy2(pages, output_root / PAGE_PATH)
 
     shutil.copy2(font_bundle, output_root / font_name)
 
@@ -349,11 +365,12 @@ def stage_runtime(
             )
     manifest = {
         "tool": "ArknightsLocalizationToolkit",
+        "interop_profile": interop.PROFILE,
+        "page_catalog": page_stats,
         "source_locale": source_locale,
         "offline_only": True,
         "components": [
             {"name": BEPINEX_ARCHIVE, "sha256": COMPONENT_HASHES[BEPINEX_ARCHIVE]},
-            {"name": XUNITY_ARCHIVE, "sha256": COMPONENT_HASHES[XUNITY_ARCHIVE]},
         ],
         "font": font_name,
         "font_source": font_info,
@@ -363,15 +380,52 @@ def stage_runtime(
         },
         "files": files,
     }
+    if page_stats:
+        from .libraries import v3_marker
+        manifest["wordlibrary"] = v3_marker()
     write_json(output_root / "ARKLOCALIZER_MANIFEST.json", manifest)
     return manifest
 
 
-def _running_game_processes(game_dir: Path) -> list[dict[str, str]]:
+def _process_image(pid: int) -> Path | None:
+    """Query only the executable path. An inaccessible process remains a blocker."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes = [
+        wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    kernel.QueryFullProcessImageNameW.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    handle = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return None
+    try:
+        buf = ctypes.create_unicode_buffer(32768)
+        length = wintypes.DWORD(len(buf))
+        if kernel.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(length)):
+            return Path(buf.value)
+        return None
+    finally:
+        kernel.CloseHandle(handle)
+
+
+def _matches_game(game_dir: Path, pid: str) -> bool:
+    try:
+        actual = _process_image(int(pid))
+        return actual is None or actual.samefile(game_dir / "Arknights.exe")
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
+def _running_game_processes(game_dir: Path | None = None) -> list[dict[str, str]]:
     """Conservatively detect the Windows game process before changing files."""
     if os.name != "nt":
         return []
-    executable = (game_dir / "Arknights.exe").name
+    executable = "Arknights.exe"
     completed = subprocess.run(
         ["tasklist.exe", "/FI", f"IMAGENAME eq {executable}", "/FO", "CSV", "/NH"],
         check=False,
@@ -382,15 +436,35 @@ def _running_game_processes(game_dir: Path) -> list[dict[str, str]]:
     )
     running: list[dict[str, str]] = []
     for row in csv.reader(io.StringIO(completed.stdout)):
-        if len(row) >= 2 and row[0].casefold() == executable.casefold():
+        if (len(row) >= 2 and row[0].casefold() == executable.casefold()
+                and (game_dir is None or _matches_game(game_dir, row[1]))):
             running.append({"image": row[0], "pid": row[1]})
     return running
 
 
-def plan_install(staging_root: Path, game_dir: Path) -> dict[str, Any]:
+def plan_install(staging_root: Path, game_dir: Path, *, _derived: dict | None = None) -> dict[str, Any]:
     game_dir = validate_game_directory(game_dir)
     manifest = json.loads((staging_root / "ARKLOCALIZER_MANIFEST.json").read_text(encoding="utf-8"))
     actions = []
+    if manifest.get("interop_profile") == interop.PROFILE and (game_dir / "GameAssembly.dll").is_file():
+        def local_input(name: str, data: bytes, **extra):
+            if any(str(_safe_manifest_path(row["path"])).casefold() == name.casefold() for row in manifest["files"]):
+                raise ValueError("词库不能覆盖启动器管理的互操作输入")
+            dest = game_dir / name
+            if dest.is_symlink() or not is_within(dest.resolve(), game_dir):
+                raise ValueError("无效的互操作输入路径")
+            if _derived is not None:
+                _derived[name] = data
+            digest = hashlib.sha256(data).hexdigest()
+            current = sha256_file(dest) if dest.is_file() else None
+            actions.append({"path": name, "current_sha256": current, "staged_sha256": digest, **extra,
+                            "action": "unchanged" if current == digest else "create" if current is None else "replace"})
+
+        data, source_hash = interop.prepare_input(game_dir)
+        local_input(interop.DEST, data, source_sha256=source_hash)
+        # Keep the versioned filename and BepInEx's {VERSION} URL. A future
+        # Unity build will request its own libraries, never this older archive.
+        local_input(interop.UNITY_LIBS, interop.unity_libraries())
     for item in manifest["files"]:
         relative = PurePosixPath(item["path"])
         if relative.is_absolute() or ".." in relative.parts:
@@ -444,7 +518,8 @@ def _manifest_owned_root(manifest: dict[str, Any], root_name: str) -> bool:
 
 
 def install_runtime(staging_root: Path, game_dir: Path, *, apply: bool = False) -> dict[str, Any]:
-    plan = plan_install(staging_root, game_dir)
+    derived: dict[str, bytes] = {}
+    plan = plan_install(staging_root, game_dir, _derived=derived)
     if not apply:
         return plan
     if plan["running_processes"]:
@@ -522,7 +597,7 @@ def install_runtime(staging_root: Path, game_dir: Path, *, apply: bool = False) 
             previous_manifest is not None
             and previous_item is None
             and relative.parts
-            in {PurePosixPath(value).parts for value in GENERATED_RUNTIME_FILES}
+            in {PurePosixPath(value).parts for value in (*GENERATED_RUNTIME_FILES, interop.UNITY_LIBS)}
             and _manifest_owned_root(previous_manifest, relative.parts[0])
         )
         previous_is_current = (
@@ -571,12 +646,19 @@ def install_runtime(staging_root: Path, game_dir: Path, *, apply: bool = False) 
                 shutil.copy2(previous_backup, backup)
         if action["action"] != "unchanged":
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)
+            if relative.as_posix() in derived:
+                if previous_manifest and relative.as_posix() == interop.DEST:
+                    interop.invalidate_owned_cache(game_dir, previous_manifest)
+                destination.write_bytes(derived[relative.as_posix()])
+            else:
+                shutil.copy2(source, destination)
         installed_item = {
             "path": relative.as_posix(),
             "sha256": sha256_file(destination),
             "previous_sha256": previous_sha256,
         }
+        if "source_sha256" in action:
+            installed_item["source_sha256"] = action["source_sha256"]
         root_state = managed_roots.get(relative.parts[0])
         omit_owned_mutable = (
             relative.as_posix() in MUTABLE_RUNTIME_FILES

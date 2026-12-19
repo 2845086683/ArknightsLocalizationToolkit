@@ -53,7 +53,9 @@ internal static class DynamicTranslations
         }
     }
 
-    internal static string Normalize(string text) => text.Replace("\\n", "\n").Replace("\r\n", "\n").Trim();
+    internal static string Display(string text) => text.Replace("\\r\\n", "\n").Replace("\\n", "\n")
+        .Replace("\r\n", "\n").Replace("\\\"", "\"").Replace("\\'", "'");
+    internal static string Normalize(string text) => Display(text).Trim();
 
     internal static string? Lookup(string scope, string original)
     {

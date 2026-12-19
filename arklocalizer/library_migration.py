@@ -6,8 +6,13 @@ import uuid
 from pathlib import Path
 
 from .libraries import (MANIFEST, METADATA, REPOSITORY, discover, identify,
-                        library_root, official_id, official_relative, verify)
+                        library_root, official_id, official_relative, read_manifest, v3_relative, verify)
 from .util import sha256_file, write_json
+
+# IDs distributed with the earlier standalone page previews. Do not redirect
+# missing user-created libraries, or selections still present on disk.
+PAGE_PREVIEW_IDS = {"en": "122a4032-a287-411e-9f94-f910d9dcf5fd",
+                    "jp": "b48b018d-3059-46a7-95b7-5e696a32a201"}
 
 
 def _inside(project, path):
@@ -110,10 +115,22 @@ def migrate(project: Path, config=None):
     for item in existing:
         if item.repository == REPOSITORY:
             metadata = json.loads((item.path / METADATA).read_text(encoding='utf-8-sig'))
+            original = metadata.copy()
             if metadata.get('remote_path') in {f'outputs/runtime/{item.locale}-zh-offline-final', f'output/runtime/{item.locale}-zh-offline-final'}:
                 metadata['remote_path'] = official_relative(item.locale)
+            marker = read_manifest(item.path).get("wordlibrary", {})
+            if marker.get("schema") == 3 and metadata.get("remote_path") == official_relative(item.locale):
+                metadata.update(remote_path=v3_relative(item.locale), version=marker["version"])
+            if metadata != original:
                 write_json(item.path / METADATA, metadata)
     existing = discover(project)
+    selections = getattr(config, "selected_libraries", {})
+    for locale, preview_id in PAGE_PREVIEW_IDS.items():
+        if selections.get(locale) != preview_id or any(x.id == preview_id for x in existing):
+            continue
+        if any(x.id == official_id(locale) and x.locale == locale and x.remote_path == v3_relative(locale)
+               and x.repository == REPOSITORY for x in existing):
+            selections[locale] = official_id(locale)
     if config is not None and previous:
         identifier = moved.get(str(Path(previous).resolve()))
         match = next((x for x in existing if x.id == identifier or x.path == Path(previous).resolve()), None)

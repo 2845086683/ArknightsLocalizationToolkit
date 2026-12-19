@@ -1,27 +1,27 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
+
 using BepInEx;
 using BepInEx.Logging;
-using HarmonyLib;
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
-using XUnity.AutoTranslator.Plugin.Core;
+
 
 namespace ArknightsLocalization.RichTextFix;
 
 // The bundled native CN font serves UGUI directly and supplies a dynamic TMP
 // atlas. No Windows font installation, font enumeration, or system fallback
-// is involved. Component hooks also cover text that XUnity never translates.
+// is involved.
 internal static class CnFontOverride
 {
     internal const string BundleName = "arknights_cn_notosanshans";
     internal const string UguiName = "Arknights CN NotoSansHans Medium";
     private const string AssetName = "assets/arklocalizer/notosanshans-medium.font";
     private static ManualLogSource? log;
-    private static FieldInfo? overrideFontSetting;
+
     private static AssetBundle? bundle;
     private static AssetBundle? shaderBundle;
     private static Font? font;
@@ -40,22 +40,6 @@ internal static class CnFontOverride
     internal static void Enable(ManualLogSource logger)
     {
         log = logger;
-        Assembly assembly = typeof(AutoTranslationPlugin).Assembly;
-        Type helper = assembly.GetType("XUnity.AutoTranslator.Plugin.Core.Fonts.FontHelper", true)!;
-        Type settings = assembly.GetType("XUnity.AutoTranslator.Plugin.Core.Configuration.Settings", true)!;
-        overrideFontSetting = AccessTools.Field(settings, "OverrideFont")
-            ?? throw new MissingFieldException(settings.FullName, "OverrideFont");
-        MethodInfo supported = AccessTools.Method(typeof(AutoTranslationPlugin), "GetSupportedFonts")
-            ?? throw new MissingMethodException("XUnity.GetSupportedFonts");
-        MethodInfo ugui = AccessTools.Method(helper, "GetTextFont", new[] { typeof(int) })
-            ?? throw new MissingMethodException("XUnity.FontHelper.GetTextFont");
-        MethodInfo tmpLoad = AccessTools.Method(helper, "GetTextMeshProFont", new[] { typeof(string) })
-            ?? throw new MissingMethodException("XUnity.FontHelper.GetTextMeshProFont");
-        Harmony harmony = new("arklocalizer.cnfont");
-        harmony.Patch(supported, postfix: new HarmonyMethod(typeof(CnFontOverride), nameof(SupportedFontsPostfix)));
-        harmony.Patch(ugui, prefix: new HarmonyMethod(typeof(CnFontOverride), nameof(UguiPrefix)));
-        harmony.Patch(tmpLoad, prefix: new HarmonyMethod(typeof(CnFontOverride), nameof(TmpPrefix)));
-        log.LogInfo("CN font resource hooks ready (no OS fonts required).");
     }
 
     internal static void EnableComponentCoverage() => AdaptiveFontPolicy.Enable(log!);
@@ -170,29 +154,6 @@ internal static class CnFontOverride
             log!.LogWarning($"Could not create CN Heavy TMP; using CN Medium: {exception}");
             return standard;
         }
-    }
-
-    private static void SupportedFontsPostfix(ref string[] __result)
-    {
-        // This is XUnity's supported-font list, NOT Windows' installed fonts.
-        // Register a virtual name so its config validation accepts our loader.
-        __result = (__result ?? Array.Empty<string>()).Append(UguiName).Distinct().ToArray();
-    }
-
-    private static bool UguiPrefix(ref Font? __result)
-    {
-        if (!string.Equals(overrideFontSetting?.GetValue(null) as string, UguiName, StringComparison.Ordinal))
-            return true;
-        __result = LoadFont();
-        return false;
-    }
-
-    private static bool TmpPrefix(string assetBundle, ref UnityEngine.Object? __result)
-    {
-        if (!string.Equals(assetBundle, BundleName, StringComparison.Ordinal))
-            return true;
-        __result = LoadTmp();
-        return false;
     }
 
     internal static Font? LoadFont()

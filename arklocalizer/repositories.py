@@ -43,11 +43,13 @@ def _run_git(project: Path, proxy: str, *arguments: str) -> None:
     subprocess.run(command, cwd=project, check=True)
 
 
-def update_public_repositories(project: Path, *, proxy: str = "") -> dict[str, Any]:
+def update_public_repositories(project: Path, *, proxy: str = "", words_only: bool = False) -> dict[str, Any]:
     """Clone or fast-forward the public data/schema/reference repositories."""
     project = project.resolve()
     results: list[dict[str, str]] = []
     for name, url, relative, clone_options in REPOSITORIES:
+        if words_only and name != "ArknightsGamedataMulti":
+            continue
         destination = (project / relative).resolve()
         if not is_within(destination, project):
             raise ValueError(f"Repository path escaped project directory: {destination}")

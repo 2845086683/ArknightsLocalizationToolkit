@@ -8,7 +8,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using XUnity.AutoTranslator.Plugin.Core;
+
 
 namespace ArknightsLocalization.RichTextFix;
 
@@ -54,7 +54,7 @@ internal static class AdaptiveFontPolicy
         // cloned/pool rows can keep vertices from a different font atlas.
         Patch(harmony, typeof(Text), "OnPopulateMesh", nameof(UguiEnsure));
         Patch(harmony, typeof(Text), "UpdateGeometry", nameof(UguiEnsure));
-        Type? commented = AccessTools.TypeByName("Torappu.UI.UICommentedText");
+        Type? commented = Type.GetType("Torappu.UI.UICommentedText, Assembly-CSharp", false);
         if (commented != null)
         {
             Patch(harmony, commented, "OnPopulateMesh", nameof(UguiEnsure));
@@ -70,9 +70,6 @@ internal static class AdaptiveFontPolicy
             Patch(harmony, type, "OnEnable", nameof(TmpEnsure), true);
             Patch(harmony, type, "GenerateTextMesh", nameof(TmpEnsure));
         }
-        Type info = typeof(AutoTranslationPlugin).Assembly.GetType("XUnity.AutoTranslator.Plugin.Core.TextTranslationInfo", true)!;
-        // Also neutralizes blanket replacement in older installed INI files.
-        Patch(harmony, info, "ChangeFont", nameof(ChangeFontPrefix));
         enabled = true;
         foreach (Text text in Resources.FindObjectsOfTypeAll<Text>())
             if (text.gameObject.scene.IsValid()) UguiEnsure(text);
@@ -126,7 +123,7 @@ internal static class AdaptiveFontPolicy
     private static void UguiEnsure(Text __instance)
     {
         if (applying != 0 || __instance == null) return;
-        applying++; // Text getters can synchronously re-enter through XUnity.
+        applying++;
         try
         {
             Cleanup();
@@ -166,8 +163,9 @@ internal static class AdaptiveFontPolicy
 
     private static void TmpEnsure(TMP_Text __instance)
     {
-        if (applying != 0 || __instance == null) return;
-        applying++; // Text getters can synchronously re-enter through XUnity.
+        // Defer inactive prefabs until OnEnable, when TMP settings exist.
+        if (applying != 0 || __instance == null || !__instance.isActiveAndEnabled) return;
+        applying++;
         try
         {
             Cleanup();
@@ -249,16 +247,6 @@ internal static class AdaptiveFontPolicy
         foreach (string keyword in Keywords)
             if (source != null && source.IsKeywordEnabled(keyword)) target.EnableKeyword(keyword);
             else target.DisableKeyword(keyword);
-    }
-
-    private static bool ChangeFontPrefix(object ui)
-    {
-        if (ui is not Il2CppObjectBase obj) return true;
-        Text? ugui = obj.TryCast<Text>();
-        if (ugui != null) { UguiEnsure(ugui); return false; }
-        TMP_Text? text = obj.TryCast<TMP_Text>();
-        if (text != null) { TmpEnsure(text); return false; }
-        return true;
     }
 
     private static void Cleanup()

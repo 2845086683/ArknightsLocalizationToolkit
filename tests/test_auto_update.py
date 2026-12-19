@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import copy
+import gzip
+import hashlib
+import json
 import shutil
 import subprocess
 import tempfile
@@ -10,6 +13,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from arklocalizer import auto_update as updater
+from arklocalizer import updates
+from arklocalizer.interop import PROFILE
+from arklocalizer.launcher_backend import LauncherConfig
+from arklocalizer.libraries import (MANIFEST, METADATA, REPOSITORY, identify, official_id,
+                                    v3_relative, validate_feed, verify)
+from arklocalizer.library_migration import PAGE_PREVIEW_IDS
 from arklocalizer.util import read_json, sha256_file, write_json
 from arklocalizer.xunity import validate_translation_pack, write_translation_file
 
@@ -21,6 +30,10 @@ def file_hashes(root: Path) -> dict:
 
 class UpdateTests(unittest.TestCase):
     def setUp(self):
+        # Keep the v2 fixtures runnable after the stable cutover.
+        preview = patch.object(updater, "WORDLIBRARY_VERSION", "preview")
+        preview.start()
+        self.addCleanup(preview.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.project = Path(self.temporary.name)
@@ -209,6 +222,104 @@ class UpdateTests(unittest.TestCase):
             updater.validate_counts(dict(baseline, ok=False), baseline, "en")
         with self.assertRaisesRegex(ValueError, "file set"):
             updater.validate_counts(dict(baseline, files=[]), baseline, "en")
+
+
+class PageFeedTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.project = Path(temp.name)
+        self.root = self.project / updater.official_relative("en")
+        self.commit = "c" * 40
+        self.calls = []
+        self.downloads = []
+        self.config = LauncherConfig(check_software_updates=False, selected_libraries={"en": PAGE_PREVIEW_IDS["en"]})
+        self.payload = {f"BepInEx/{updater.TEXT.as_posix()}/{name}": name.encode() for name in updater.PACK_FILES}
+        stats = dict(events={"stage_paired": 2}, gameplay={"sandbox": 2}, id_scopes=1)
+        self.payload[updater.PAGE_PATH] = gzip.compress(json.dumps(dict(
+            schema=1, locale="en", rules={"id:1": {"old": "中文"}}, **stats)).encode())
+        files = []
+        for key, data in self.payload.items():
+            file = self.root / key
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+            files.append(dict(path=key, bytes=len(data), sha256=sha256_file(file)))
+        self.feed = dict(source_locale="en", interop_profile=PROFILE, files=files, page_catalog=stats,
+                         wordlibrary={"schema": 3, "version": "preview"})
+        write_json(self.root / MANIFEST, self.feed)
+        # v2 software updaters used the conventional runtime path even for incoming v3 packages.
+        write_json(self.root / METADATA, dict(id=official_id("en"), name="test", locale="en",
+                   repository=REPOSITORY, remote_path=updater.official_relative("en")))
+
+    def json(self, url, **kwargs):
+        if url.endswith("/commits/main"):
+            return {"sha": self.commit}
+        if url.endswith(MANIFEST):
+            self.calls.append(url)
+            self.assertIn(f"/{self.commit}/wordlibraries/v3/en/", url)
+            return self.feed
+        return {"default_branch": "main"}
+
+    def download(self, url, path, size, sha):
+        key = url.split("/wordlibraries/v3/en/")[1]
+        self.downloads.append(key)
+        path.write_bytes(self.payload[key])
+
+    def log(self, text):
+        pass
+
+    def cancelled(self):
+        return False
+
+    def test_incremental_update_preserves_selection_and_verifies_all_data(self):
+        before = updates.check_updates(self.project, self.config, client=self)
+        self.assertEqual(self.config.selected_libraries["en"], official_id("en"))
+        self.assertFalse(before["libraries"][0]["available"])
+        entry = self.feed["files"][0]
+        data = self.payload[entry["path"]] = b"translated"
+        entry.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+        item, = updates.check_updates(self.project, self.config, client=self)["libraries"]
+        self.assertTrue(item["available"])
+        lib = updates.update_library(identify(self.root), item, self)
+        self.assertEqual(lib.remote_path, v3_relative("en"))
+        self.assertEqual(self.downloads, [entry["path"]])
+        self.assertEqual(verify(self.root)["files"], self.feed["files"])
+        self.assertFalse(updates.check_updates(self.project, self.config, client=self)["libraries"][0]["available"])
+
+    def test_no_fallback_or_silent_channel_switch(self):
+        original = self.feed
+        for self.feed in (None, dict(original, files=original["files"][:-1]),
+                          dict(original, wordlibrary={"schema": 3, "version": "3.0.0"}),
+                          dict(original, page_catalog={}), dict(original, interop_profile="other")):
+            result = updates.check_updates(self.project, self.config, client=self)
+            self.assertFalse(result["libraries"])
+            self.assertIn(official_id("en"), result["skipped"])
+        self.assertEqual(len(self.calls), 5)
+        self.assertEqual(verify(self.root), original)
+        with self.assertRaises(ValueError):
+            updates.update_library(identify(self.root), dict(id=official_id("en"), locale="en",
+                remote_path=v3_relative("en"), manifest=self.feed), self)
+        self.assertFalse(self.downloads)
+
+    def test_no_plugin_or_wrong_region_in_feed(self):
+        validate_feed(self.feed, "en")
+        with self.assertRaises(ValueError):
+            validate_feed(self.feed, "jp")
+        self.feed["files"].append(dict(path="plugin.dll"))
+        with self.assertRaises(ValueError):
+            validate_feed(self.feed, "en")
+
+    def test_promotion_and_retirement(self):
+        with patch.object(updates, "WORDLIBRARY_VERSION", "preview"):
+            self.assertTrue(updates.software_available(dict(tag_name=updates.__version__)))
+            self.assertFalse(updates.software_available(dict(tag_name="v99.0", prerelease=True)))
+        with patch.object(updates, "WORDLIBRARY_VERSION", updates.__version__):
+            self.assertFalse(updates.software_available(dict(tag_name=updates.__version__)))
+        self.assertEqual(updates.version_key("v3.0"), (3, 0, 0))
+        with patch.object(updater, "WORDLIBRARY_VERSION", updates.__version__), patch.object(updater, "upstream_snapshot") as read:
+            self.assertEqual(updater.check(self.project, self.project, "en", generation="v2", force=True), {})
+            read.assert_not_called()
+        self.assertNotEqual(updater.state_path(self.project, "en", "v3"), updater.state_path(self.project, "en", "v2"))
 
 
 if __name__ == "__main__":
