@@ -15,9 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from arklocalizer import LAUNCHER_VERSION, WORDLIBRARY_VERSION, __version__
+from arklocalizer.interop import check_stage
 from arklocalizer.libraries import (MANIFEST, METADATA, REPOSITORY, official_id, official_relative,
                                     v3_marker, v3_relative, validate_feed, verify, word_entries)
-from arklocalizer.updates import EXE_NAME, extract_release, stage_release_runtimes
+from arklocalizer.updates import EXE_NAME, extract_release, stage_release_runtimes, version_key
 from arklocalizer.util import read_json, sha256_file
 
 PRODUCT = "ArknightsLocalizationToolkit"
@@ -48,10 +49,9 @@ def contents() -> dict[str, Path | bytes]:
     if WORDLIBRARY_VERSION == "preview":
         lines += ["本次为预览发布。若提示远端尚未发布 v3 词库，可以继续使用内置版本。正式版发布后请通过软件更新升级。", ""]
     for locale, label in REGIONS.items():
-        source = ROOT / "runtime" / (locale + "-page-preview")
-        if not source.exists():
-            source = ROOT / official_relative(locale)
+        source = ROOT / official_relative(locale)
         runtime = verify(source)
+        check_stage(source, runtime)
         feed_root = ROOT / v3_relative(locale)
         feed = verify(feed_root)
         validate_feed(feed, locale)
@@ -121,8 +121,10 @@ def test_package(archive: Path, work: Path) -> None:
 def main() -> None:
     if tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"] != __version__:
         raise ValueError("Launcher and package versions differ")
-    if WORDLIBRARY_VERSION not in ("preview", __version__):
-        raise ValueError("Invalid release channel")
+    if WORDLIBRARY_VERSION != "preview":
+        data, launcher = version_key(WORDLIBRARY_VERSION), version_key(__version__)
+        if data[:2] != launcher[:2] or data > launcher:
+            raise ValueError("Incompatible launcher and wordlibrary release versions")
     suffix = "-preview" if WORDLIBRARY_VERSION == "preview" else ""
     name = f"{PRODUCT}-v{__version__}{suffix}.zip"
     destination = ROOT / "dist" / name

@@ -224,6 +224,7 @@ def _installed_runtime(
         return {
             "state": "orphaned" if orphaned and orphaned["orphaned"] else ("foreign" if markers else "clean"),
             "manifest": None,
+            "startup_issue": interop.startup_issue(game_dir, None),
             "markers": markers,
             "orphaned_generated_files": orphaned["generated_files"] if orphaned else [],
             "unknown_runtime_files": orphaned["unknown_files"] if orphaned else [],
@@ -299,9 +300,11 @@ def _installed_runtime(
         else:
             modified += 1
     source_locale = manifest.get("staging_manifest", {}).get("source_locale")
-    state = "installed" if not missing and not modified else "needs_repair"
+    issue = "" if tolerate_runtime_mutation else interop.startup_issue(game_dir, manifest)
+    state = "needs_repair" if missing or modified or issue else "installed"
     return {
         "state": state,
+        "startup_issue": issue,
         "manifest": str(install_path),
         "source_locale": source_locale,
         "installed_at": manifest.get("installed_at"),

@@ -18,8 +18,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import WORDLIBRARY_VERSION
-from .libraries import (MANIFEST, PACK_FILES, official_relative, read_manifest, translation_entries,
+from .libraries import (MANIFEST, PACK_FILES, read_manifest, translation_entries,
                         v3_marker, v3_relative, validate_feed, word_entries)
 from .mapping import build_translation_pack
 from .page_catalog import PAGE_PATH, build_catalog
@@ -96,17 +95,19 @@ def summary(message: str) -> None:
 
 
 def state_path(project: Path, locale: str, generation: str) -> Path:
-    return project / STATE / ("v3" if generation == "v3" else "") / f"{locale}.json"
+    if generation != "v3":
+        raise ValueError("Only v3 wordlibraries are supported")
+    return project / STATE / "v3" / f"{locale}.json"
 
 
-def check(project: Path, work: Path, locale: str, *, force: bool = False, generation: str = "v2") -> dict:
-    if generation == "v2" and WORDLIBRARY_VERSION != "preview":
+def check(project: Path, work: Path, locale: str, *, force: bool = False, generation: str = "v3") -> dict:
+    if generation == "v2":
         summary("Legacy wordlibrary maintenance ended. No v2 updates will be published.")
         if path := os.environ.get("GITHUB_OUTPUT"):
             with open(path, "a", encoding="utf-8") as stream:
                 stream.write("changed=false\n")
         return {}
-    plan = {"schema": {"v2": 1, "v3": 3}[generation], "locale": locale, "upstream": upstream_snapshot(locale),
+    plan = {"schema": 3, "locale": locale, "upstream": upstream_snapshot(locale),
             "builder_sha256": builder_digest(project)}
     state = state_path(project, locale, generation)
     previous = read_json(state) if state.exists() else {}
@@ -185,17 +186,13 @@ def retain_runtime_formats(pack: Path, runtime: Path, locale: str) -> int:
 
 
 def prepare_locale(project: Path, data: Path, work: Path, locale: str, revision: str = "",
-                   *, generation: str = "v2") -> tuple[Path, dict]:
-    v3 = generation == "v3"
-    runtime = project / (v3_relative(locale) if v3 else official_relative(locale))
+                   *, generation: str = "v3") -> tuple[Path, dict]:
+    if generation != "v3":
+        raise ValueError("Only v3 wordlibraries are supported")
+    runtime = project / v3_relative(locale)
     manifest = read_manifest(runtime)
-    if v3:
-        validate_feed(manifest, locale)
-        manifest["wordlibrary"] = v3_marker()
-    elif WORDLIBRARY_VERSION != "preview" or manifest.get("interop_profile") or manifest.get("wordlibrary"):
-        raise ValueError("Cannot publish legacy translations to this runtime")
-    if manifest["source_locale"] != locale:
-        raise ValueError(f"Wrong locale in manifest: {runtime}")
+    validate_feed(manifest, locale)
+    manifest["wordlibrary"] = v3_marker()
     expected = {f"BepInEx/{TEXT.as_posix()}/{name}" for name in PACK_FILES}
     if {item["path"] for item in translation_entries(manifest)} != expected:
         raise ValueError(f"{locale}: unexpected manifest translation file set")
@@ -226,7 +223,7 @@ def prepare_locale(project: Path, data: Path, work: Path, locale: str, revision:
         for entry in translation_entries(manifest):
             updated = by_name[Path(entry["path"]).name]
             entry.update(bytes=updated["bytes"], sha256=updated["sha256"])
-        if v3 and (data / locale / "gamedata/excel/main_text.json").is_file():
+        if (data / locale / "gamedata/excel/main_text.json").is_file():
             pages = prepared / PAGE_PATH
             stats = build_catalog(data, locale, pages, cache=work / "supplements",
                                   previous=runtime / PAGE_PATH, revision=revision)
@@ -247,9 +244,9 @@ def prepare_locale(project: Path, data: Path, work: Path, locale: str, revision:
     return prepared, validation
 
 
-def build(project: Path, data: Path, work: Path, locale: str, *, generation: str = "v2") -> None:
+def build(project: Path, data: Path, work: Path, locale: str, *, generation: str = "v3") -> None:
     plan = read_json(work / "build-plan.json")
-    if plan["schema"] != {"v2": 1, "v3": 3}[generation]:
+    if generation != "v3" or plan["schema"] != 3:
         raise ValueError("Build plan generation mismatch")
     if plan["locale"] != locale:
         raise ValueError("Build plan locale mismatch")
@@ -266,7 +263,7 @@ def build(project: Path, data: Path, work: Path, locale: str, *, generation: str
         "builder_sha256": plan["builder_sha256"],
     }
     write_json(source / MANIFEST, manifest)
-    runtime = project / (v3_relative(locale) if generation == "v3" else official_relative(locale))
+    runtime = project / v3_relative(locale)
     for name in PACK_FILES:
         relative = Path("BepInEx") / TEXT / name
         shutil.copyfile(source / relative, runtime / relative)
@@ -287,7 +284,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "build"))
     parser.add_argument("--locale", choices=LOCALES, required=True)
-    parser.add_argument("--generation", choices=("v2", "v3"), default="v3")
+    parser.add_argument("--generation", choices=("v3",), default="v3")
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--work", type=Path)
     parser.add_argument("--data-root", type=Path, default=Path("cache/ArknightsGamedataMulti"))

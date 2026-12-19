@@ -1,6 +1,7 @@
 """Arknights offline localization toolkit."""
 
-__version__ = "3.0.0"
+__version__ = "3.0.1"
 LAUNCHER_VERSION = "v" + __version__.removesuffix(".0")
-WORDLIBRARY_VERSION = __version__
+# Launcher-only patches keep the current data channel.
+WORDLIBRARY_VERSION = "3.0.0"
 

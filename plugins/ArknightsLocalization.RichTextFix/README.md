@@ -42,7 +42,7 @@
 dotnet build plugins/ArknightsLocalization.RichTextFix -c Release -p:GameInteropPath=C:/YostarGames/Arknights_JP/BepInEx/interop -p:BaseIntermediateOutputPath="$PWD/work/dotnet/ArknightsLocalization.RichTextFix/obj/"
 ```
 
-输出为 `tools/runtime/ArknightsLocalization.RichTextFix.dll`。发布时同步 `runtime` 下双服官方词库中的 DLL，并更新各自清单的 `rich_text_plugin.sha256` 及 `files` 中的 DLL 大小和哈希。
+输出为 `tools/runtime/direct/ArknightsLocalization.RichTextFix.dll`。发布时同步 `runtime` 下双服官方词库中的 DLL，并更新各自清单的 `rich_text_plugin.sha256` 及 `files` 中的 DLL 大小和哈希。
 
 ## 验证
 

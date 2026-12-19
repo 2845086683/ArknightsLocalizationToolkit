@@ -82,6 +82,29 @@ def test_manifest_read_timeout_and_cancellation():
     assert len(responses) == 1
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows Tk launcher")
+def test_launch_only_offers_in_place_repair_before_starting(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from arklocalizer import launcher
+    from arklocalizer.libraries import MANIFEST
+    config = launcher.LauncherConfig(game_executable="Arknights.exe")
+    app = Mock(project=tmp_path)
+    app._start_task.side_effect = lambda title, job, callback: callback(job())
+    app._save_from_form.return_value = config
+    app._selected_library.return_value = None
+    (tmp_path / MANIFEST).write_text('{"source_locale":"en","files":[]}')
+    monkeypatch.setattr(launcher, "runtime_for", lambda *args: tmp_path)
+    monkeypatch.setattr(launcher, "scan_configured_client", lambda config: dict(
+        running_processes=[], runtime=dict(state="needs_repair", startup_issue="be.697")))
+    monkeypatch.setattr(launcher, "launch_game", lambda *args: pytest.fail("unrepaired client started"))
+    launcher.LauncherApp._preflight(app, "launch")
+    app._install.assert_not_called()
+    title, detail, label, accept = app._confirm.call_args.args
+    assert "修复" in title and "697" in detail and label == "修复并启动"
+    accept()
+    app._install.assert_called_once_with(config, tmp_path)
+
+
 def test_one_remote_check_for_stable_and_preview(tmp_path):
     import json
     import uuid
@@ -89,7 +112,12 @@ def test_one_remote_check_for_stable_and_preview(tmp_path):
     from arklocalizer.libraries import MANIFEST, METADATA, REPOSITORY, TRANSLATIONS, official_relative
     from arklocalizer.updates import check_updates
 
-    feed = dict(source_locale="en", files=[dict(path=TRANSLATIONS + "words.txt", bytes=3, sha256="1" * 64)])
+    from arklocalizer.interop import PROFILE
+    from arklocalizer.libraries import PACK_FILES, PAGE_PATH, v3_marker
+    paths = [TRANSLATIONS + "zh/Text/" + name for name in PACK_FILES] + [PAGE_PATH]
+    feed = dict(source_locale="en", interop_profile=PROFILE, wordlibrary=v3_marker(),
+                page_catalog=dict(gameplay={"count": 1}, events={"count": 1}, id_scopes=1),
+                files=[dict(path=p, bytes=3, sha256="1" * 64) for p in paths])
     keys = {}
     for name in ("stable", "preview"):
         root = tmp_path / "runtime" / name
@@ -99,7 +127,7 @@ def test_one_remote_check_for_stable_and_preview(tmp_path):
             id=keys[name], name=name, locale="en", repository=REPOSITORY, remote_path=official_relative("en")
         )
         (root / METADATA).write_text(json.dumps(meta), encoding="utf8")
-        manifest = dict(feed, page_catalog={"gameplay": {"count": 1}} if name == "preview" else {})
+        manifest = dict(feed, wordlibrary=dict(schema=3, version="preview")) if name == "preview" else feed
         (root / MANIFEST).write_text(json.dumps(manifest), encoding="utf8")
 
     class Client:

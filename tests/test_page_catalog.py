@@ -403,6 +403,63 @@ class PageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             normalize_metadata(bytes(buf))
 
+    def test_intact_legacy_install_is_not_launchable_or_reinstallable(self):
+        from arklocalizer import interop, runtime, scan
+        from arklocalizer.launcher_backend import launch_game
+        from arklocalizer.util import sha256_file
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Path(tmp)
+            (game / "Arknights.exe").touch()
+            (game / "Arknights_Data").mkdir()
+            core = game / interop.CORE
+            core.parent.mkdir(parents=True)
+            core.write_bytes(b"be.697")
+            cfg = LauncherConfig(game_executable=str(game / "Arknights.exe"))
+            row = dict(path=interop.CORE, sha256=sha256_file(core))
+            stage = dict(source_locale="en", files=[row])
+            write_json(game / MANIFEST, stage)
+            write_json(game / "ArknightsLocalizationToolkit.install.json",
+                       dict(staging_manifest=stage, files=[row]))
+            with patch.object(interop, "LEGACY_CORE_SHA256", row["sha256"]), patch("subprocess.Popen") as spawn:
+                result = scan._installed_runtime(game)
+                self.assertEqual((result["verified"], result["modified"]), (1, 0))
+                self.assertEqual(result["state"], "needs_repair")
+                self.assertIn("be.697", result["startup_issue"])
+                with self.assertRaisesRegex(ValueError, "697"):
+                    launch_game(cfg)
+                with self.assertRaisesRegex(ValueError, "旧版"):
+                    runtime.install_runtime(game, game, apply=True)
+                spawn.assert_not_called()
+                self.assertEqual(sha256_file(core), row["sha256"])
+
+    def test_startup_uses_active_core_config_and_private_input_not_old_log(self):
+        from arklocalizer import interop
+        from arklocalizer.util import sha256_file
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Path(tmp)
+            core, cfg, meta = (game / rel for rel in (interop.CORE, interop.CONFIG, DEST))
+            for path in (core, cfg, meta):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            core.write_bytes(b"current")
+            meta.write_bytes(b"private")
+            (game / "BepInEx/LogOutput.log").write_text("BepInEx 6.0.0-be.697")
+            stage = dict(interop_profile=PROFILE)
+            install = dict(staging_manifest=stage, files=[
+                dict(path=interop.CORE, sha256=sha256_file(core)),
+                dict(path=DEST, sha256=sha256_file(meta), source_sha256="previous")])
+            cfg.write_text("[IL2CPP]\nGlobalMetadataPath = original.dat")
+            self.assertTrue(interop.startup_issue(game, install))
+            cfg.write_text("[IL2CPP]\nGlobalMetadataPath = " + DEST)
+            self.assertFalse(interop.startup_issue(game, install))
+            core.write_bytes(b"replaced")
+            self.assertTrue(interop.startup_issue(game, install))
+            core.write_bytes(b"current")
+            meta.write_bytes(b"corrupted")
+            self.assertTrue(interop.startup_issue(game, install))
+            meta.unlink()
+            self.assertTrue(interop.startup_issue(game, install))
+            self.assertFalse(interop.startup_issue(game, None))
+
     def test_unity_libs_are_installed_locally_and_repairs_preserve_warm_cache(self):
         from arklocalizer import interop, runtime
         from arklocalizer.util import sha256_file
