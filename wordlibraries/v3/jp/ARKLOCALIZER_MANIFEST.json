@@ -3,59 +3,59 @@
   "source_locale": "jp",
   "interop_profile": "unity-v29-ark-1",
   "page_catalog": {
-    "scopes": 29858,
+    "scopes": 30141,
     "retained": 1270,
     "supplement": "07413b2e7d3aced2f6077170601948121668854e",
     "story": {
-      "exact_files": 2848,
+      "exact_files": 2861,
       "unpaired_beats": 321,
-      "lines": 416404,
-      "missing_flat": 86396,
+      "lines": 416935,
+      "missing_flat": 86530,
       "choices": 6872,
       "groups": 1918,
-      "anchored_files": 647,
-      "recovered_files": 617,
-      "recovered_segments": 10669,
-      "missing_main": 13309,
-      "distinct_main_lines_absent_from_flat": 8329,
-      "collisions": 4450,
-      "resolved_by_chapter": 28863,
+      "anchored_files": 651,
+      "recovered_files": 620,
+      "recovered_segments": 10738,
+      "missing_main": 13310,
+      "distinct_main_lines_absent_from_flat": 8330,
+      "collisions": 4452,
+      "resolved_by_chapter": 28885,
       "position_candidates": 3852
     },
     "display_scan": {
-      "paired": 236559,
-      "templates": 14194,
-      "outside_flat": 11785,
-      "progress_candidates": 12659,
+      "paired": 242619,
+      "progress_candidates": 12989,
+      "templates": 14343,
+      "outside_flat": 11946,
       "shared_tables": 56,
       "source_only_tables": 0,
       "tables": {
         "string_map": {
-          "paired": 2491,
+          "paired": 2494,
+          "progress_candidates": 120,
           "templates": 806,
-          "outside_flat": 558,
-          "progress_candidates": 120
+          "outside_flat": 558
         },
         "activity_table.json": {
-          "paired": 16586,
-          "outside_flat": 732,
-          "progress_candidates": 5595,
-          "templates": 375
+          "paired": 16616,
+          "progress_candidates": 5621,
+          "templates": 375,
+          "outside_flat": 732
         },
         "arkvent_table.json": {},
         "audio_data.json": {
-          "paired": 84,
+          "paired": 92,
           "outside_flat": 1
         },
         "battle_equip_table.json": {
-          "paired": 4900,
+          "paired": 4911,
           "templates": 486,
           "outside_flat": 46
         },
         "building_data.json": {
-          "paired": 13421,
-          "outside_flat": 249,
+          "paired": 13433,
           "templates": 4,
+          "outside_flat": 249,
           "progress_candidates": 34
         },
         "campaign_table.json": {
@@ -65,23 +65,25 @@
         "chapter_table.json": {
           "paired": 4
         },
-        "char_master_table.json": {},
+        "char_master_table.json": {
+          "paired": 18
+        },
         "char_meta_table.json": {},
         "char_patch_table.json": {
           "paired": 33,
           "templates": 1
         },
         "character_table.json": {
-          "paired": 10280,
-          "outside_flat": 105,
+          "paired": 10319,
+          "outside_flat": 109,
           "templates": 86
         },
         "charm_table.json": {
           "paired": 292
         },
         "charword_table.json": {
-          "paired": 36548,
-          "outside_flat": 2412,
+          "paired": 36624,
+          "outside_flat": 2413,
           "templates": 51
         },
         "checkin_table.json": {
@@ -95,8 +97,8 @@
         },
         "clue_data.json": {
           "paired": 53,
-          "outside_flat": 7,
-          "templates": 2
+          "templates": 2,
+          "outside_flat": 7
         },
         "crisis_table.json": {
           "paired": 15,
@@ -107,13 +109,13 @@
           "paired": 5
         },
         "display_meta_table.json": {
-          "paired": 606,
-          "outside_flat": 28,
-          "progress_candidates": 45
+          "paired": 627,
+          "progress_candidates": 46,
+          "outside_flat": 29
         },
         "enemy_handbook_table.json": {
-          "paired": 6778,
-          "outside_flat": 127
+          "paired": 6888,
+          "outside_flat": 130
         },
         "favor_table.json": {},
         "gacha_table.json": {
@@ -121,14 +123,14 @@
           "outside_flat": 5
         },
         "gamedata_const.json": {
-          "paired": 288,
+          "paired": 290,
+          "progress_candidates": 1,
           "outside_flat": 7,
-          "templates": 2,
-          "progress_candidates": 1
+          "templates": 2
         },
         "handbook_info_table.json": {
-          "paired": 8694,
-          "outside_flat": 754,
+          "paired": 8712,
+          "outside_flat": 756,
           "templates": 1,
           "progress_candidates": 11
         },
@@ -140,21 +142,21 @@
         "hotupdate_meta_table.json": {},
         "init_text.json": {
           "paired": 899,
-          "outside_flat": 445
+          "outside_flat": 444
         },
         "item_table.json": {
-          "paired": 5796,
-          "outside_flat": 71,
+          "paired": 5820,
+          "outside_flat": 72,
           "progress_candidates": 70
         },
         "main_text.json": {
-          "paired": 10395,
-          "outside_flat": 3497,
-          "templates": 128,
-          "progress_candidates": 155
+          "paired": 10630,
+          "outside_flat": 3502,
+          "progress_candidates": 159,
+          "templates": 169
         },
         "medal_table.json": {
-          "paired": 4599,
+          "paired": 4652,
           "outside_flat": 20
         },
         "meta_ui_table.json": {
@@ -165,7 +167,7 @@
           "progress_candidates": 1080
         },
         "open_server_table.json": {
-          "paired": 191,
+          "paired": 198,
           "progress_candidates": 136,
           "outside_flat": 1
         },
@@ -173,22 +175,22 @@
         "range_table.json": {},
         "replicate_table.json": {},
         "retro_table.json": {
-          "paired": 4840,
-          "progress_candidates": 37,
+          "paired": 4841,
+          "templates": 1,
           "outside_flat": 128,
-          "templates": 1
+          "progress_candidates": 37
         },
         "roguelike_table.json": {},
         "roguelike_topic_table.json": {
-          "paired": 53652,
-          "templates": 2602,
-          "outside_flat": 1146,
-          "progress_candidates": 2012
+          "paired": 58767,
+          "templates": 2670,
+          "outside_flat": 1298,
+          "progress_candidates": 2282
         },
         "sandbox_perm_table.json": {
           "paired": 5702,
+          "outside_flat": 88,
           "progress_candidates": 624,
-          "outside_flat": 100,
           "templates": 18
         },
         "sandbox_table.json": {},
@@ -198,28 +200,28 @@
           "progress_candidates": 6
         },
         "skill_table.json": {
-          "paired": 20946,
-          "outside_flat": 270,
-          "templates": 9624
+          "paired": 21044,
+          "templates": 9664,
+          "outside_flat": 272
         },
         "skin_table.json": {
-          "paired": 6194,
+          "paired": 6233,
           "outside_flat": 83
         },
         "special_operator_table.json": {
-          "paired": 44,
-          "templates": 2,
+          "paired": 80,
           "outside_flat": 1,
-          "progress_candidates": 32
+          "templates": 2,
+          "progress_candidates": 61
         },
         "stage_table.json": {
           "paired": 10502,
-          "outside_flat": 325,
+          "outside_flat": 326,
           "progress_candidates": 5
         },
         "story_review_meta_table.json": {
-          "paired": 1250,
-          "outside_flat": 25,
+          "paired": 1345,
+          "outside_flat": 27,
           "progress_candidates": 93
         },
         "story_review_table.json": {
@@ -239,12 +241,12 @@
         },
         "uniequip_data.json": {},
         "uniequip_table.json": {
-          "paired": 2800,
+          "paired": 2805,
           "progress_candidates": 942,
           "outside_flat": 497
         },
         "zone_table.json": {
-          "paired": 476,
+          "paired": 480,
           "outside_flat": 10,
           "progress_candidates": 14
         }
@@ -254,11 +256,11 @@
       "loading_paired": 81,
       "loading_unpaired": 0,
       "world_tips": 8,
-      "brief_paired": 1982,
+      "brief_paired": 1985,
       "stage_paired": 3451,
       "activity_stages": 2345,
-      "activity_paired": 294,
-      "event.activity_fields": 10856,
+      "activity_paired": 295,
+      "event.activity_fields": 10883,
       "event_number_conflicts": 400,
       "event.crisis_fields": 7,
       "images": {
@@ -269,20 +271,21 @@
     },
     "gameplay": {
       "loading_tips": 143,
-      "different_values": 2334,
-      "topic_variants": 226,
-      "rogue": 10847,
+      "different_values": 2604,
+      "topic_variants": 392,
+      "rogue": 12374,
       "sandbox": 3877,
       "topics": {
-        "rogue_1": 1834,
-        "rogue_2": 2264,
-        "rogue_4": 2634,
-        "rogue_3": 2462,
         "rogue_5": 4761,
+        "rogue_4": 2634,
+        "rogue_2": 2264,
+        "rogue_1": 1834,
+        "rogue_3": 2462,
+        "rogue_6": 2283,
         "sandbox_1": 2438,
         "sandbox_2": 1599
       },
-      "archives": 385,
+      "archives": 409,
       "tactics": 41
     },
     "rogue_art": {
@@ -323,25 +326,25 @@
     },
     "mode_images": 177,
     "home_buttons": 230,
-    "id_scopes": 13461,
-    "pairs": 227707,
-    "ambiguous": 8401
+    "id_scopes": 13701,
+    "pairs": 232109,
+    "ambiguous": 8503
   },
   "wordlibrary_build": {
     "source_locale": "jp",
     "resource_versions": {
-      "jp": "26-12-16-05-33-11_f3d85c",
-      "cn": "26-12-16-16-43-14-34448931"
+      "jp": "26-12-21-08-26-09_b6a5e8",
+      "cn": "26-12-17-13-52-54-91223755"
     },
     "upstream_repository": "ArknightsAssets/ArknightsGamedata",
-    "upstream_commit": "fe3f9e89b5d2372f200cad8cb3b5b84568eb8273",
+    "upstream_commit": "db725654d6be7d3c69deeb82066987b4c675d6f2",
     "builder_sha256": "bf9473ceaa2c1a42df2cc7b14d5c5bf1e0862a0c631d501b227891b44c2c193e"
   },
   "files": [
     {
       "path": "BepInEx/Translation/zh/Text/10_i18n.txt",
-      "bytes": 219949,
-      "sha256": "aca7cf4491555d1bae3ebbf1e1760159ba95509f8cd11eb741f2c69ba4494656"
+      "bytes": 220102,
+      "sha256": "2b12bc705a4ba643a73c4735d2c8050343620036acaff99c55226ba3a03048ea"
     },
     {
       "path": "BepInEx/Translation/zh/Text/15_format_regex.txt",
@@ -350,18 +353,18 @@
     },
     {
       "path": "BepInEx/Translation/zh/Text/20_tables.txt",
-      "bytes": 33794830,
-      "sha256": "324fa7c316e841018063334fff5ecc7319ca44af4100214a594b7c1a366701ab"
+      "bytes": 34290161,
+      "sha256": "50cad596ca2ee1a37f1022dc3ae1850541e503648f131714ee38dd75c8b43816"
     },
     {
       "path": "BepInEx/Translation/zh/Text/30_story.txt",
-      "bytes": 62830114,
-      "sha256": "278ae9a56e9b1cf147742cdbc0027f0d04feb3a38aaac314b2e831decd842e1c"
+      "bytes": 63003660,
+      "sha256": "83a964b206aa92029c72f76c5985e478b76a81d9f3d0916a2df335bdfd1576d4"
     },
     {
       "path": "BepInEx/ArkLocalizer/pages.json.gz",
-      "bytes": 46358907,
-      "sha256": "6fe719f518bb3fdd84d442ce6460e2aaf633b66c4232058cd251960bbc34575f"
+      "bytes": 46633142,
+      "sha256": "2bff487242a4d09f362e09fa7491b4ac7be3cd5210b3debd52342c37f409fc5b"
     }
   ],
   "wordlibrary": {
