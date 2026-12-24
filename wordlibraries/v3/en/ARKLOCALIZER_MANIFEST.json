@@ -54,9 +54,9 @@
         },
         "building_data.json": {
           "paired": 13466,
+          "templates": 4,
           "outside_flat": 196,
-          "progress_candidates": 34,
-          "templates": 4
+          "progress_candidates": 34
         },
         "campaign_table.json": {
           "paired": 19,
@@ -76,8 +76,8 @@
         },
         "character_table.json": {
           "paired": 10612,
-          "outside_flat": 99,
-          "templates": 86
+          "templates": 86,
+          "outside_flat": 99
         },
         "charm_table.json": {
           "paired": 292
@@ -92,9 +92,9 @@
         },
         "climb_tower_table.json": {
           "paired": 808,
+          "progress_candidates": 89,
           "outside_flat": 12,
-          "templates": 1,
-          "progress_candidates": 89
+          "templates": 1
         },
         "clue_data.json": {
           "paired": 53,
@@ -109,8 +109,8 @@
         },
         "display_meta_table.json": {
           "paired": 623,
-          "progress_candidates": 45,
-          "outside_flat": 32
+          "outside_flat": 32,
+          "progress_candidates": 45
         },
         "enemy_handbook_table.json": {
           "paired": 6946,
@@ -124,8 +124,8 @@
         "gamedata_const.json": {
           "paired": 300,
           "outside_flat": 13,
-          "templates": 2,
-          "progress_candidates": 1
+          "progress_candidates": 1,
+          "templates": 2
         },
         "handbook_info_table.json": {
           "paired": 8735,
@@ -145,8 +145,8 @@
         },
         "item_table.json": {
           "paired": 5822,
-          "progress_candidates": 70,
-          "outside_flat": 24
+          "outside_flat": 24,
+          "progress_candidates": 70
         },
         "main_text.json": {
           "paired": 10814,
@@ -176,28 +176,28 @@
         "replicate_table.json": {},
         "retro_table.json": {
           "paired": 4962,
-          "templates": 1,
+          "progress_candidates": 41,
           "outside_flat": 293,
-          "progress_candidates": 41
+          "templates": 1
         },
         "roguelike_table.json": {},
         "roguelike_topic_table.json": {
           "paired": 61331,
-          "templates": 2670,
           "outside_flat": 1190,
+          "templates": 2670,
           "progress_candidates": 2308
         },
         "sandbox_perm_table.json": {
           "paired": 5731,
-          "outside_flat": 276,
           "progress_candidates": 645,
+          "outside_flat": 276,
           "templates": 17
         },
         "sandbox_table.json": {},
         "shop_client_table.json": {
           "paired": 824,
-          "progress_candidates": 6,
-          "outside_flat": 47
+          "outside_flat": 47,
+          "progress_candidates": 6
         },
         "skill_table.json": {
           "paired": 21408,
@@ -210,9 +210,9 @@
         },
         "special_operator_table.json": {
           "paired": 80,
+          "outside_flat": 2,
           "templates": 2,
-          "progress_candidates": 61,
-          "outside_flat": 2
+          "progress_candidates": 61
         },
         "stage_table.json": {
           "paired": 10685,
@@ -246,8 +246,8 @@
         },
         "zone_table.json": {
           "paired": 508,
-          "outside_flat": 5,
-          "progress_candidates": 14
+          "progress_candidates": 14,
+          "outside_flat": 5
         }
       }
     },
@@ -275,11 +275,11 @@
       "rogue": 13778,
       "sandbox": 4017,
       "topics": {
+        "rogue_4": 2827,
+        "rogue_2": 2434,
+        "rogue_6": 2478,
         "rogue_5": 5204,
         "rogue_3": 2636,
-        "rogue_4": 2827,
-        "rogue_6": 2478,
-        "rogue_2": 2434,
         "rogue_1": 1932,
         "sandbox_1": 2528,
         "sandbox_2": 1639
@@ -332,11 +332,11 @@
   "wordlibrary_build": {
     "source_locale": "en",
     "resource_versions": {
-      "en": "26-12-21-11-36-23_de4cb0",
-      "cn": "26-12-17-13-52-54-91223755"
+      "en": "26-12-23-18-38-41_516567",
+      "cn": "26-12-23-16-37-55-81331393"
     },
     "upstream_repository": "ArknightsAssets/ArknightsGamedata",
-    "upstream_commit": "db725654d6be7d3c69deeb82066987b4c675d6f2",
+    "upstream_commit": "40b8daff438a09f3b560b807a8b1c69f16545fda",
     "builder_sha256": "bf9473ceaa2c1a42df2cc7b14d5c5bf1e0862a0c631d501b227891b44c2c193e"
   },
   "files": [
@@ -363,7 +363,7 @@
     {
       "path": "BepInEx/ArkLocalizer/pages.json.gz",
       "bytes": 43503692,
-      "sha256": "a49106ed75481cda057eb490e3d2c6a5ce05dc5c2d5e196f0d4d1f3a806ad003"
+      "sha256": "1d264b034b1c6c9e7f26578604c125420f00a8e74e04c28c106dbba53fc70131"
     }
   ],
   "wordlibrary": {
